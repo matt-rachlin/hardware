@@ -1,0 +1,41 @@
+# fram_only.ucf -- FRAM-only perfboard test (v2). FM16W08 at 3.3 V straight to the Mojo. Pin map is the
+# owner's perfboard wiring (2026-09-28), validated bonded + collision-free. VDD (pin 28) -> 3.3 V, VSS
+# (pin 14) -> GND, pins 1/26 NC -- all off-FPGA. generated_by: claude-opus-4-8 (D-61)
+
+NET "clk"   LOC = P56 | IOSTANDARD = LVCMOS33;
+NET "clk"   TNM_NET = clk;
+TIMESPEC TS_clk = PERIOD "clk" 50 MHz HIGH 50%;
+NET "rst_n" LOC = P38 | IOSTANDARD = LVCMOS33;
+
+# --- FM16W08 address A0..A12 (FRAM pins 10,9,8,7,6,5,4,3,25,24,21,23,2) ---
+NET "fram_a<0>"  LOC = P7   | IOSTANDARD = LVCMOS33;   # A0  (FRAM 10)
+NET "fram_a<1>"  LOC = P5   | IOSTANDARD = LVCMOS33;   # A1  (FRAM 9)
+NET "fram_a<2>"  LOC = P1   | IOSTANDARD = LVCMOS33;   # A2  (FRAM 8)
+NET "fram_a<3>"  LOC = P143 | IOSTANDARD = LVCMOS33;   # A3  (FRAM 7)
+NET "fram_a<4>"  LOC = P141 | IOSTANDARD = LVCMOS33;   # A4  (FRAM 6)
+NET "fram_a<5>"  LOC = P137 | IOSTANDARD = LVCMOS33;   # A5  (FRAM 5)
+NET "fram_a<6>"  LOC = P133 | IOSTANDARD = LVCMOS33;   # A6  (FRAM 4)
+NET "fram_a<7>"  LOC = P131 | IOSTANDARD = LVCMOS33;   # A7  (FRAM 3)
+NET "fram_a<8>"  LOC = P21  | IOSTANDARD = LVCMOS33;   # A8  (FRAM 25)
+NET "fram_a<9>"  LOC = P23  | IOSTANDARD = LVCMOS33;   # A9  (FRAM 24)
+NET "fram_a<10>" LOC = P29  | IOSTANDARD = LVCMOS33;   # A10 (FRAM 21)
+NET "fram_a<11>" LOC = P26  | IOSTANDARD = LVCMOS33;   # A11 (FRAM 23)
+NET "fram_a<12>" LOC = P126 | IOSTANDARD = LVCMOS33;   # A12 (FRAM 2)
+
+# --- FM16W08 data DQ0..DQ7 (FRAM pins 11,12,13,15,16,17,18,19), bidirectional ---
+NET "fram_dq<0>" LOC = P9   | IOSTANDARD = LVCMOS33;   # DQ0 (FRAM 11)
+NET "fram_dq<1>" LOC = P11  | IOSTANDARD = LVCMOS33;   # DQ1 (FRAM 12)
+NET "fram_dq<2>" LOC = P14  | IOSTANDARD = LVCMOS33;   # DQ2 (FRAM 13)
+NET "fram_dq<3>" LOC = P93  | IOSTANDARD = LVCMOS33;   # DQ3 (FRAM 15)
+NET "fram_dq<4>" LOC = P50  | IOSTANDARD = LVCMOS33;   # DQ4 (FRAM 16)
+NET "fram_dq<5>" LOC = P40  | IOSTANDARD = LVCMOS33;   # DQ5 (FRAM 17)
+NET "fram_dq<6>" LOC = P34  | IOSTANDARD = LVCMOS33;   # DQ6 (FRAM 18)
+NET "fram_dq<7>" LOC = P32  | IOSTANDARD = LVCMOS33;   # DQ7 (FRAM 19)
+
+# --- FM16W08 control (active low) ---
+NET "fram_ce_n" LOC = P105 | IOSTANDARD = LVCMOS33;    # /CE (FRAM 20)
+NET "fram_oe_n" LOC = P115 | IOSTANDARD = LVCMOS33;    # /OE (FRAM 22)
+NET "fram_we_n" LOC = P16  | IOSTANDARD = LVCMOS33;    # /WE (FRAM 27)
+
+# --- report out over the Mojo AVR serial bridge (500000 baud) ---
+NET "uart_tx" LOC = P59 | IOSTANDARD = LVCMOS33;       # avr_rx

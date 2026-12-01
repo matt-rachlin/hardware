@@ -1,0 +1,37 @@
+# build products
+firmware/build/
+firmware/tests/build/
+*.o
+*.d
+*.elf
+*.map
+*.lst
+*.eep
+firmware/**/*.hex
+
+# nix / direnv
+.direnv/
+result
+result-*
+
+# arduino-cli data (cores, toolchains) when turning the Uno into an ISP
+.arduino15/
+
+# KiCad transient files
+*-backups/
+_autosave-*
+*.kicad_prl
+fp-info-cache
+*.bak
+*.bck
+
+# editors / OS
+*.swp
+*~
+.DS_Store
+fpga/build/
+fpga/cpld/build/
+
+# atopile board build outputs (layouts/ is kept -- it is the hand layout)
+hardware/boards/*/build/
+hardware/boards/*/.ato/

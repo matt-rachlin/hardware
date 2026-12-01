@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "m-pcb")(type "KiCad")(uri "${KIPRJMOD}/../library/symbols/m-pcb.kicad_sym")(options "")(descr "project symbols"))
+)

@@ -1,0 +1,44 @@
+# fram_demo.ucf -- combined FRAM + DS3231 + SD perfboard map (v2). generated_by: claude-opus-4-8 (D-61)
+NET "clk"   LOC = P56 | IOSTANDARD = LVCMOS33;
+NET "clk"   TNM_NET = clk;
+TIMESPEC TS_clk = PERIOD "clk" 50 MHz HIGH 50%;
+NET "rst_n" LOC = P38 | IOSTANDARD = LVCMOS33;
+
+# --- FM16W08 (perfboard map) ---
+NET "fram_a<0>"  LOC = P7   | IOSTANDARD = LVCMOS33;   # A0
+NET "fram_a<1>"  LOC = P5   | IOSTANDARD = LVCMOS33;   # A1
+NET "fram_a<2>"  LOC = P1   | IOSTANDARD = LVCMOS33;   # A2
+NET "fram_a<3>"  LOC = P143 | IOSTANDARD = LVCMOS33;   # A3
+NET "fram_a<4>"  LOC = P141 | IOSTANDARD = LVCMOS33;   # A4
+NET "fram_a<5>"  LOC = P137 | IOSTANDARD = LVCMOS33;   # A5
+NET "fram_a<6>"  LOC = P133 | IOSTANDARD = LVCMOS33;   # A6
+NET "fram_a<7>"  LOC = P131 | IOSTANDARD = LVCMOS33;   # A7
+NET "fram_a<8>"  LOC = P21  | IOSTANDARD = LVCMOS33;   # A8
+NET "fram_a<9>"  LOC = P23  | IOSTANDARD = LVCMOS33;   # A9
+NET "fram_a<10>" LOC = P29  | IOSTANDARD = LVCMOS33;   # A10
+NET "fram_a<11>" LOC = P26  | IOSTANDARD = LVCMOS33;   # A11
+NET "fram_a<12>" LOC = P126 | IOSTANDARD = LVCMOS33;   # A12
+NET "fram_dq<0>" LOC = P9   | IOSTANDARD = LVCMOS33;   # DQ0
+NET "fram_dq<1>" LOC = P11  | IOSTANDARD = LVCMOS33;   # DQ1
+NET "fram_dq<2>" LOC = P14  | IOSTANDARD = LVCMOS33;   # DQ2
+NET "fram_dq<3>" LOC = P93  | IOSTANDARD = LVCMOS33;   # DQ3
+NET "fram_dq<4>" LOC = P50  | IOSTANDARD = LVCMOS33;   # DQ4
+NET "fram_dq<5>" LOC = P40  | IOSTANDARD = LVCMOS33;   # DQ5
+NET "fram_dq<6>" LOC = P34  | IOSTANDARD = LVCMOS33;   # DQ6
+NET "fram_dq<7>" LOC = P32  | IOSTANDARD = LVCMOS33;   # DQ7
+NET "fram_ce_n"  LOC = P105 | IOSTANDARD = LVCMOS33;   # /CE
+NET "fram_oe_n"  LOC = P115 | IOSTANDARD = LVCMOS33;   # /OE
+NET "fram_we_n"  LOC = P16  | IOSTANDARD = LVCMOS33;   # /WE
+
+NET "uart_tx" LOC = P59 | IOSTANDARD = LVCMOS33;
+
+# --- DS3231 RTC ---
+NET "scl"     LOC = P123 | IOSTANDARD = LVCMOS33 | PULLUP;   # SCL
+NET "sda"     LOC = P121 | IOSTANDARD = LVCMOS33 | PULLUP;   # SDA
+NET "rtc_int" LOC = P88  | IOSTANDARD = LVCMOS33 | PULLUP;   # INT (moved off P85; SD CLK owns 85)
+
+# --- SD card (SPI mode) ---
+NET "sd_cs"   LOC = P79  | IOSTANDARD = LVCMOS33;            # CS
+NET "sd_clk"  LOC = P85  | IOSTANDARD = LVCMOS33;            # CLK
+NET "sd_mosi" LOC = P95  | IOSTANDARD = LVCMOS33;            # SI (card DI)
+NET "sd_miso" LOC = P98  | IOSTANDARD = LVCMOS33 | PULLUP;   # SO (card DO)

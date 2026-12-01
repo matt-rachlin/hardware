@@ -1,0 +1,63 @@
+{
+  "profile": {
+    "id": "b56dfb8c-1843-496a-a6ec-c5ad6f2b5424",
+    "email": "",
+    "allow_telemetry": false,
+    "allow_contact": false
+  },
+  "gui": {
+    "enabled": true,
+    "input_directory": "",
+    "dialog_confirmation_timeout": 0
+  },
+  "router": {
+    "max_passes": 1,
+    "optimizer": {},
+    "scoring": {}
+  },
+  "drc": {
+    "include_warnings": true,
+    "include_errors": true
+  },
+  "usage_and_diagnostic_data": {
+    "disable_analytics": false
+  },
+  "feature_flags": {
+    "multi_threading": true,
+    "inspection_mode": false,
+    "other_menu": false,
+    "save_jobs": false
+  },
+  "api_server": {
+    "enabled": false,
+    "http_allowed": true,
+    "endpoints": [
+      "http://127.0.0.1:37864"
+    ],
+    "authentication": {
+      "enabled": true,
+      "providers": "",
+      "google_sheets": {}
+    },
+    "cors_origins": ""
+  },
+  "statistics": {
+    "start_time": "2026-10-22 21:47:30",
+    "end_time": "2026-10-22 21:47:35",
+    "sessions_total": 1,
+    "jobs_started": 1,
+    "jobs_completed": 2
+  },
+  "logging": {
+    "console": {
+      "enabled": true,
+      "level": "INFO"
+    },
+    "file": {
+      "enabled": true,
+      "level": "INFO",
+      "location": "/home/user/projects/m-pcb/fab/route/fr/freerouting.log"
+    }
+  },
+  "version": "2.2.4"
+}

@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# cpld-build -- fit a CoolRunner-II CPLD design and emit its programming files, using Xilinx ISE 14.7
+# through the flake's `ise-fhs` environment (ISE at ~/opt/Xilinx; docs/runbooks/ise-install.md).
+# The CPLD flow is not the FPGA flow: there is no map/par/bitgen. It is
+#   xst -> ngdbuild -> cpldfit (the fitter) -> hprep6 (JEDEC) -> iMPACT (JTAG vector files).
+# Produces, in fpga/cpld/build/<top>.*:
+#   <top>.jed    JEDEC fuse map (what any Xilinx-aware programmer wants)
+#   <top>.svf    Serial Vector Format  (text JTAG; played by OpenOCD, urjtag, our BP player)
+#   <top>.xsvf   compressed binary JTAG (played by the XAPP058 Arduino/BP XSVF players)
+# All three erase+program+verify a single-device chain, generated straight from the .jed.
+#
+#   scripts/cpld-build [top] [part]
+#   top   default cpld_demo    part  default xc2c64a-7-vq44  (DP CoolRunner-II breakout; confirm yours)
+#
+# Sources are fpga/cpld/rtl/*.v; xst's -top prunes to the chosen top's hierarchy. Pins, if any, come
+# from fpga/cpld/constraints/<top>.ucf; with no such file the fitter auto-places I/O (still a valid
+# part -- JTAG writes the whole fuse array regardless of pin placement).
+# generated_by: claude-opus-4-8 (D-61)
+set -euo pipefail
+
+TOP="${1:-cpld_demo}"
+PART="${2:-xc2c64a-7-vq44}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BD="$ROOT/fpga/cpld/build"
+UCF="$ROOT/fpga/cpld/constraints/$TOP.ucf"     # per-top constraints if present, else auto-place
+ISE_FLAKE="${ISE_FLAKE:-$ROOT}"
+LIC="${XILINXD_LICENSE_FILE:-$HOME/opt/Xilinx/Xilinx.lic}"
+SETTINGS="$HOME/opt/Xilinx/14.7/ISE_DS/settings64.sh"
+
+[ -f "$SETTINGS" ] || { echo "ISE not installed ($SETTINGS missing) -- see docs/runbooks/ise-install.md"; exit 1; }
+[ -f "$LIC" ] || { echo "no ISE licence at $LIC -- see docs/runbooks/ise-install.md"; exit 1; }
+ls "$ROOT"/fpga/cpld/rtl/*.v >/dev/null 2>&1 || { echo "no RTL in fpga/cpld/rtl/"; exit 1; }
+mkdir -p "$BD"
+
+# synthesis project + script (same shape as scripts/fpga-build; xst detects the CPLD from the part)
+: > "$BD/$TOP.prj"
+for f in "$ROOT"/fpga/cpld/rtl/*.v; do echo "verilog work \"$f\""; done >> "$BD/$TOP.prj"
+printf 'run\n-ifn %s.prj\n-ofn %s.ngc\n-p %s\n-top %s\n-opt_mode Speed\n-opt_level 1\n' \
+  "$TOP" "$TOP" "$PART" "$TOP" > "$BD/$TOP.xst"
+
+# ngdbuild uses the UCF only if it exists
+NGD_UC=""
+[ -f "$UCF" ] && NGD_UC="-uc '$UCF'"
+
+# iMPACT batch scripts: one JTAG vector file each, erase+program+verify of a 1-device chain from the .jed.
+# setMode -bs = boundary-scan; setCable -port {svf,xsvf} writes to a file instead of real hardware.
+cat > "$BD/$TOP.svf.cmd" <<EOF
+setPreference -pref svfUseTime:TRUE
+setMode -bs
+setCable -port svf -file "$BD/$TOP.svf"
+addDevice -p 1 -file "$BD/$TOP.jed"
+program -p 1
+quit
+EOF
+cat > "$BD/$TOP.xsvf.cmd" <<EOF
+setMode -bs
+setCable -port xsvf -file "$BD/$TOP.xsvf"
+addDevice -p 1 -file "$BD/$TOP.jed"
+program -p 1
+quit
+EOF
+
+# run the whole flow inside the FHS env
+nix run "$ISE_FLAKE#ise-fhs" -- -c "
+  set -e
+  source '$SETTINGS' >/dev/null 2>&1
+  export XILINXD_LICENSE_FILE='$LIC'
+  cd '$BD'
+  xst      -intstyle xflow -ifn '$TOP.xst' -ofn '$TOP.syr'
+  ngdbuild -intstyle xflow -p '$PART' $NGD_UC '$TOP.ngc' '$TOP.ngd'
+  cpldfit  -intstyle xflow -p '$PART' -iostd LVCMOS33 -unused keeper -optimize speed '$TOP.ngd'
+  hprep6   -s IEEE1149 -n '$TOP' -i '$TOP'
+  rm -f '$TOP.svf' '$TOP.xsvf'
+  impact -batch '$TOP.svf.cmd'
+  impact -batch '$TOP.xsvf.cmd'
+"
+echo
+ls -l "$BD/$TOP.jed" "$BD/$TOP.svf" "$BD/$TOP.xsvf"
+echo "CPLD files ready: fpga/cpld/build/$TOP.{jed,svf,xsvf}"
+echo "  flash it with the Bus Pirate v4:  just cpld-flash $TOP   (see docs/runbooks/cpld-program.md)"

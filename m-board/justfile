@@ -1,0 +1,61 @@
+# m-board: the design lives in board/, the parts register in parts/, every generated output in fab/,
+# assembly/ and releases/. KiCad, gerbv and FreeRouting come from the devShell (`nix develop`) or the
+# desk (home/m/bench.nix in m-sys). generated_by: claude-fable-5-1, 2026-10-24
+set shell := ["bash", "-euo", "pipefail", "-c"]
+board := "board/m-board.kicad_pcb"
+sch := "board/m-board.kicad_sch"
+
+default:
+    @just --list
+
+# --- design checks ------------------------------------------------------------------------------
+# Design rule check on the board; non-zero on a violation
+drc:
+    kicad-cli pcb drc --severity-error --exit-code-violations -o fab/reports/drc.rpt {{board}}
+
+# Electrical rule check on the schematic
+erc:
+    kicad-cli sch erc --severity-error --exit-code-violations -o fab/reports/erc.rpt {{sch}}
+
+check: drc erc
+
+# --- outputs for making the board -----------------------------------------------------------------
+# Gerbers and Excellon drills, for a fab house or gerbv
+gerbers:
+    kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts --use-drill-file-origin -o fab/gerbers/ {{board}}
+    kicad-cli pcb export drill --format excellon --drill-origin plot --excellon-units mm -o fab/drill/ {{board}}
+
+# The two 1:1 photoplots for a positive-resist board at home: top mirrored, bottom as drawn, copper black
+transparencies:
+    kicad-cli pcb export pdf --layers F.Cu,Edge.Cuts --mirror --black-and-white --exclude-refdes --exclude-value -o fab/transparencies/m-board-top-mirrored.pdf {{board}}
+    kicad-cli pcb export pdf --layers B.Cu,Edge.Cuts --black-and-white --exclude-refdes --exclude-value -o fab/transparencies/m-board-bottom.pdf {{board}}
+
+# Everything a fab house asks for in one zip: Gerbers, drills, the job file (fab/fab-house/)
+fab-house: gerbers
+    cd fab/gerbers && zip -q -r ../fab-house/m-board-gerbers.zip . -x '.keep' && cd ../drill && zip -q -u ../fab-house/m-board-gerbers.zip . -x '.keep' && echo "fab/fab-house/m-board-gerbers.zip"
+
+# Look at the Gerbers
+view:
+    gerbv fab/gerbers/*.gbr fab/drill/*.drl
+
+# --- parts and assembly ---------------------------------------------------------------------------
+# Bill of materials from the schematic (parts/bom/bom.csv), grouped by value and footprint
+bom:
+    kicad-cli sch export bom --fields "Reference,Value,Footprint,Manufacturer,MPN,Mouser,DigiKey,LCSC,Datasheet,Qty" --group-by Value,Footprint,MPN -o parts/bom/bom.csv {{sch}}
+
+# Vendor carts from the BOM: parts/bom/mouser.csv, digikey.csv, jlcpcb-bom.csv (tools/bom.py)
+bom-vendors: bom
+    uv run tools/bom.py parts/bom/bom.csv parts/bom/
+
+# Pick-and-place positions for an assembly house (assembly/m-board-cpl.csv, JLCPCB column names)
+cpl:
+    kicad-cli pcb export pos --format csv --units mm --use-drill-file-origin --side both -o assembly/m-board-pos.csv {{board}}
+    uv run tools/bom.py --cpl assembly/m-board-pos.csv assembly/m-board-cpl.csv
+
+# --- releases -------------------------------------------------------------------------------------
+# Bundle a revision: gerbers, drills, BOM, CPL, transparencies and the reports under releases/<rev>/
+release rev: check gerbers transparencies bom-vendors cpl
+    mkdir -p releases/{{rev}}
+    cp -r fab/gerbers fab/drill fab/transparencies fab/reports parts/bom assembly/m-board-cpl.csv releases/{{rev}}/
+    printf 'rev %s, %s, generated_by: claude-fable-5-1\n' "{{rev}}" "$(date -u +%Y-%m-%dT%H:%MZ)" > releases/{{rev}}/MANIFEST
+    @echo "releases/{{rev}}"

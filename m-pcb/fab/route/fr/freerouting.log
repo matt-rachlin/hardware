@@ -1,0 +1,269 @@
+2026-10-22 21:43:14.034 INFO   Freerouting v2.2.4 (build-date: 2026-06-15)
+2026-10-22 21:43:14.037 DEBUG  [startup] user-data path : /home/user/projects/m-pcb/fab/route/fr  (source: CLI argument --user_data_path)
+2026-10-22 21:43:14.037 DEBUG  [startup] log file       : /home/user/projects/m-pcb/fab/route/fr/freerouting.log
+2026-10-22 21:43:14.057 WARN   freerouting.json at '/home/user/projects/m-pcb/fab/route/fr/freerouting.json' has no version field (very old config file). Some settings may not be available and have been reset to their defaults. The file will be re-saved with the current version (2.2.4).
+2026-10-22 21:43:14.061 DEBUG  No default constructor found for field: filterByNet
+2026-10-22 21:43:14.062 INFO   freerouting.json config version changed from 'null' to '2.2.4' – re-saving configuration.
+2026-10-22 21:43:14.063 DEBUG  Settings loaded from '/home/user/projects/m-pcb/fab/route/fr/freerouting.json'.
+2026-10-22 21:43:14.064 DEBUG  Version: 2.2.4,2026-06-15
+2026-10-22 21:43:14.064 DEBUG  Command line arguments: '--user_data_path=/home/user/projects/m-pcb/fab/route/fr -de fab/route/m-pcb.dsn -do fab/route/m-pcb.ses -mp 400 -mt 8 -dct 0 -oit 1'
+2026-10-22 21:43:14.064 DEBUG  Architecture: Linux,amd64,6.18.49
+2026-10-22 21:43:14.064 DEBUG  Java: 25.0.4,N/A
+2026-10-22 21:43:14.064 DEBUG  System Language: en,en_US
+2026-10-22 21:43:14.064 DEBUG  Hardware: 14 CPU cores,9000 MB RAM
+2026-10-22 21:43:14.064 DEBUG  UTC Time: 2026-10-23T01:43:14.064000052Z
+2026-10-22 21:43:14.064 DEBUG  GUI Language: en_US
+2026-10-22 21:43:14.064 DEBUG  Host: N/A
+2026-10-22 21:43:14.065 DEBUG  Screen: 2560x1440, 96 DPI
+2026-10-22 21:43:14.067 ERROR  Cannot invoke "String.length()" because "app.freerouting.Freerouting.globalSettings.userProfileSettings.userId" is null
+java.lang.NullPointerException: Cannot invoke "String.length()" because "app.freerouting.Freerouting.globalSettings.userProfileSettings.userId" is null
+	at app.freerouting.Freerouting.main(Freerouting.java:709)
+2026-10-22 21:43:14.483 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/track - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/track | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
+2026-10-22 21:46:48.469 INFO   Freerouting v2.2.4 (build-date: 2026-06-15)
+2026-10-22 21:46:48.471 DEBUG  [startup] user-data path : /home/user/projects/m-pcb/fab/route/fr  (source: CLI argument --user_data_path)
+2026-10-22 21:46:48.471 DEBUG  [startup] log file       : /home/user/projects/m-pcb/fab/route/fr/freerouting.log
+2026-10-22 21:46:48.492 WARN   freerouting.json at '/home/user/projects/m-pcb/fab/route/fr/freerouting.json' has no version field (very old config file). Some settings may not be available and have been reset to their defaults. The file will be re-saved with the current version (2.2.4).
+2026-10-22 21:46:48.496 DEBUG  No default constructor found for field: filterByNet
+2026-10-22 21:46:48.497 INFO   freerouting.json config version changed from 'null' to '2.2.4' – re-saving configuration.
+2026-10-22 21:46:48.499 DEBUG  Settings loaded from '/home/user/projects/m-pcb/fab/route/fr/freerouting.json'.
+2026-10-22 21:46:48.499 DEBUG  Version: 2.2.4,2026-06-15
+2026-10-22 21:46:48.499 DEBUG  Command line arguments: '--user_data_path=/home/user/projects/m-pcb/fab/route/fr -de fab/route/m-pcb.dsn -do fab/route/m-pcb.ses -mp 400 -mt 8 -dct 0 -oit 1'
+2026-10-22 21:46:48.499 DEBUG  Architecture: Linux,amd64,6.18.49
+2026-10-22 21:46:48.499 DEBUG  Java: 25.0.4,N/A
+2026-10-22 21:46:48.499 DEBUG  System Language: en,en_US
+2026-10-22 21:46:48.499 DEBUG  Hardware: 14 CPU cores,9000 MB RAM
+2026-10-22 21:46:48.499 DEBUG  UTC Time: 2026-10-23T01:46:48.499352121Z
+2026-10-22 21:46:48.500 DEBUG  GUI Language: en_US
+2026-10-22 21:46:48.500 DEBUG  Host: N/A
+2026-10-22 21:46:48.501 DEBUG  Screen: 2560x1440, 96 DPI
+2026-10-22 21:46:48.503 ERROR  Cannot invoke "String.length()" because "app.freerouting.Freerouting.globalSettings.userProfileSettings.userId" is null
+java.lang.NullPointerException: Cannot invoke "String.length()" because "app.freerouting.Freerouting.globalSettings.userProfileSettings.userId" is null
+	at app.freerouting.Freerouting.main(Freerouting.java:709)
+2026-10-22 21:46:48.728 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/track - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/track | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
+2026-10-22 21:47:09.875 INFO   Freerouting v2.2.4 (build-date: 2026-06-15)
+2026-10-22 21:47:09.877 DEBUG  [startup] user-data path : /home/user/projects/m-pcb/fab/route/fr  (source: CLI argument --user_data_path)
+2026-10-22 21:47:09.877 DEBUG  [startup] log file       : /home/user/projects/m-pcb/fab/route/fr/freerouting.log
+2026-10-22 21:47:09.901 DEBUG  No default constructor found for field: filterByNet
+2026-10-22 21:47:09.902 DEBUG  Settings loaded from '/home/user/projects/m-pcb/fab/route/fr/freerouting.json'.
+2026-10-22 21:47:09.902 DEBUG  Version: 2.2.4,2026-06-15
+2026-10-22 21:47:09.902 DEBUG  Command line arguments: '--user_data_path=/home/user/projects/m-pcb/fab/route/fr -de fab/route/m-pcb.dsn -do fab/route/m-pcb.ses -mp 50 -mt 4 -dct 0 -oit 1'
+2026-10-22 21:47:09.902 DEBUG  Architecture: Linux,amd64,6.18.49
+2026-10-22 21:47:09.902 DEBUG  Java: 25.0.4,N/A
+2026-10-22 21:47:09.902 DEBUG  System Language: en,en_US
+2026-10-22 21:47:09.902 DEBUG  Hardware: 14 CPU cores,9000 MB RAM
+2026-10-22 21:47:09.903 DEBUG  UTC Time: 2026-10-23T01:47:09.902501659Z
+2026-10-22 21:47:09.903 DEBUG  GUI Language: en_US
+2026-10-22 21:47:09.903 DEBUG  Host: N/A
+2026-10-22 21:47:09.905 DEBUG  Screen: 2560x1440, 96 DPI
+2026-10-22 21:47:09.906 ERROR  Cannot invoke "String.length()" because "app.freerouting.Freerouting.globalSettings.userProfileSettings.userId" is null
+java.lang.NullPointerException: Cannot invoke "String.length()" because "app.freerouting.Freerouting.globalSettings.userProfileSettings.userId" is null
+	at app.freerouting.Freerouting.main(Freerouting.java:709)
+2026-10-22 21:47:10.146 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/track - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/track | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
+2026-10-22 21:47:30.651 INFO   Freerouting v2.2.4 (build-date: 2026-06-15)
+2026-10-22 21:47:30.653 DEBUG  [startup] user-data path : /home/user/projects/m-pcb/fab/route/fr  (source: CLI argument --user_data_path)
+2026-10-22 21:47:30.653 DEBUG  [startup] log file       : /home/user/projects/m-pcb/fab/route/fr/freerouting.log
+2026-10-22 21:47:30.654 DEBUG  No freerouting.json found at '/home/user/projects/m-pcb/fab/route/fr/freerouting.json' — will create one with default settings.
+2026-10-22 21:47:30.680 DEBUG  Default settings saved to '/home/user/projects/m-pcb/fab/route/fr/freerouting.json'.
+2026-10-22 21:47:30.680 DEBUG  Version: 2.2.4,2026-06-15
+2026-10-22 21:47:30.680 DEBUG  Command line arguments: '--user_data_path=/home/user/projects/m-pcb/fab/route/fr -de fab/route/m-pcb.dsn -do /tmp/claude-1000/-home-m-projects-m-sys/3c7b1891-73fd-4001-9784-ca4df186dc1b/scratchpad/t.ses -mp 1 -dct 0'
+2026-10-22 21:47:30.680 DEBUG  Architecture: Linux,amd64,6.18.49
+2026-10-22 21:47:30.680 DEBUG  Java: 25.0.4,N/A
+2026-10-22 21:47:30.680 DEBUG  System Language: en,en_US
+2026-10-22 21:47:30.680 DEBUG  Hardware: 14 CPU cores,9000 MB RAM
+2026-10-22 21:47:30.681 DEBUG  UTC Time: 2026-10-23T01:47:30.680373086Z
+2026-10-22 21:47:30.681 DEBUG  GUI Language: en_US
+2026-10-22 21:47:30.681 DEBUG  Host: N/A
+2026-10-22 21:47:30.682 DEBUG  Screen: 2560x1440, 96 DPI
+2026-10-22 21:47:30.683 DEBUG  Analytics are disabled
+2026-10-22 21:47:31.686 DEBUG  Loaded router settings from: /home/user/projects/m-pcb/fab/route/fr/freerouting.json
+2026-10-22 21:47:31.687 DEBUG  Applied CLI router setting: router.max_passes = 1
+2026-10-22 21:47:31.687 DEBUG  No router settings found in environment variables
+2026-10-22 21:47:31.727 INFO   Opening 'fab/route/m-pcb.dsn'...
+2026-10-22 21:47:31.774 DEBUG  Set DEFAULT clearance (all layers): 3000 (0.075 mm) from DSN value 300.0
+2026-10-22 21:47:31.778 DEBUG  Set clearance (all layers): smd_smd = 750 (0.01875 mm), classes [2,2]
+2026-10-22 21:47:31.779 DEBUG  Set default trace width (all layers): DSN=500.0 → board=5000 (0.125 mm)
+2026-10-22 21:47:31.788 DEBUG  Loaded router settings from DSN file: m-pcb.dsn (2 layers)
+2026-10-22 21:47:31.789 DEBUG  Merging settings from 6 sources:
+2026-10-22 21:47:31.789 DEBUG    - Default Settings (priority 0): base settings
+2026-10-22 21:47:31.790 DEBUG    - freerouting.json (priority 10): 0 fields changed
+2026-10-22 21:47:31.790 DEBUG    - DSN file: m-pcb.dsn (priority 20): 4 fields changed
+2026-10-22 21:47:31.790 DEBUG    - GUI Settings (priority 50): 0 fields changed
+2026-10-22 21:47:31.790 DEBUG    - Environment Variables (priority 55): 0 fields changed
+2026-10-22 21:47:31.790 DEBUG    - CLI Arguments (priority 60): 1 fields changed
+2026-10-22 21:47:31.790 DEBUG  Settings merged successfully from 6 source(s)
+2026-10-22 21:47:31.996 INFO   New version available: v2.5.0
+2026-10-22 21:47:32.150 DEBUG  Set DEFAULT clearance (all layers): 3000 (0.075 mm) from DSN value 300.0
+2026-10-22 21:47:32.150 DEBUG  Set clearance (all layers): smd_smd = 750 (0.01875 mm), classes [2,2]
+2026-10-22 21:47:32.150 DEBUG  Set default trace width (all layers): DSN=500.0 → board=5000 (0.125 mm)
+2026-10-22 21:47:32.211 DEBUG  Merging settings from 6 sources:
+2026-10-22 21:47:32.211 DEBUG    - Default Settings (priority 0): base settings
+2026-10-22 21:47:32.211 DEBUG    - freerouting.json (priority 10): 0 fields changed
+2026-10-22 21:47:32.211 DEBUG    - DSN file: m-pcb.dsn (priority 20): 4 fields changed
+2026-10-22 21:47:32.211 DEBUG    - GUI Settings (priority 50): 1 fields changed
+2026-10-22 21:47:32.211 DEBUG    - Environment Variables (priority 55): 0 fields changed
+2026-10-22 21:47:32.211 DEBUG    - CLI Arguments (priority 60): 1 fields changed
+2026-10-22 21:47:32.211 DEBUG  Settings merged successfully from 6 source(s)
+2026-10-22 21:47:33.542 INFO   [DE18DE\16EC5E] Starting routing of 'm-pcb' on 13 threads...
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net 'TXCT' (connected: 1/3)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net '/WOL' (connected: 1/2)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net 'CLKOUT' (connected: 1/2)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net '/RESET' (connected: 1/2)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net '/INT' (connected: 1/2)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net 'SO' (connected: 1/2)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net 'SI' (connected: 1/2)
+2026-10-22 21:47:33.591 DEBUG  Queuing item for routing: Pin on net 'SCK' (connected: 1/2)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net '/CS' (connected: 1/2)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'OSC2' (connected: 1/3)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'OSC1' (connected: 1/3)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'TD+' (connected: 1/2)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'TPOUT+' (connected: 1/2)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'TD-' (connected: 1/2)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'TPOUT-' (connected: 1/2)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'RXTERM' (connected: 1/4)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'TPIN-' (connected: 1/3)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'RXTERM' (connected: 1/4)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'TPIN+' (connected: 1/3)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'LEDA' (connected: 1/2)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'LEDB' (connected: 1/2)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'OSC2' (connected: 1/3)
+2026-10-22 21:47:33.592 DEBUG  Queuing item for routing: Pin on net 'OSC1' (connected: 1/3)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'TPOUT+' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'TPOUT-' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'RBIAS' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'TPIN+' (connected: 1/3)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'TPIN-' (connected: 1/3)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net '/RESET' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net '/CS' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'SCK' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'SI' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'SO' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net '/WOL' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net '/INT' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'CLKOUT' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'VCAP' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'LEDB' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'LED2A' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'LED1A' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'LEDA' (connected: 1/2)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'RXTERM' (connected: 1/4)
+2026-10-22 21:47:33.593 DEBUG  Queuing item for routing: Pin on net 'TPIN-' (connected: 1/3)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'TPIN+' (connected: 1/3)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'TD-' (connected: 1/2)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'TD+' (connected: 1/2)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'TXCT' (connected: 1/3)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'OSC2' (connected: 1/3)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'OSC1' (connected: 1/3)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'TXCT' (connected: 1/3)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'RXTERM' (connected: 1/4)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'VCAP' (connected: 1/2)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net 'LED1A' (connected: 1/2)
+2026-10-22 21:47:33.594 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.595 DEBUG  Queuing item for routing: Pin on net 'GND' (connected: 1/25)
+2026-10-22 21:47:33.595 DEBUG  Queuing item for routing: Pin on net 'RBIAS' (connected: 1/2)
+2026-10-22 21:47:33.595 DEBUG  Queuing item for routing: Pin on net 'LED2A' (connected: 1/2)
+2026-10-22 21:47:33.595 DEBUG  Queuing item for routing: Pin on net '+3V3' (connected: 1/16)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E] Pass #1: 70 incompletes across 96 items to route
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net '+3V3' has 15 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'LED2A' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'RBIAS' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'GND' has 24 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'RXTERM' has 3 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'TXCT' has 2 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'TD+' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'TD-' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'TPIN+' has 2 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'TPIN-' has 2 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'LEDA' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'LED1A' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'LEDB' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'VCAP' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'CLKOUT' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net '/INT' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net '/WOL' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'SO' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'SI' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'SCK' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net '/CS' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net '/RESET' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'TPOUT-' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'TPOUT+' has 1 incomplete(s)
+2026-10-22 21:47:33.597 DEBUG  [DE18DE\16EC5E]   Net 'OSC1' has 2 incomplete(s)
+2026-10-22 21:47:33.598 DEBUG  [DE18DE\16EC5E]   Net 'OSC2' has 2 incomplete(s)
+2026-10-22 21:47:33.776 DEBUG  ShapeSearchTree45Degree.restrain_shape: p_shape_to_be_contained is empty
+2026-10-22 21:47:33.776 DEBUG  ShapeSearchTree45Degree.restrain_shape: p_shape_to_be_contained is empty
+2026-10-22 21:47:33.776 DEBUG  ShapeSearchTree45Degree.restrain_shape: p_shape_to_be_contained is empty
+2026-10-22 21:47:33.891 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #2 of component #16 and pin #60 of component #23, because no connection was found between their nets.
+2026-10-22 21:47:33.913 DEBUG  ShapeSearchTree45Degree.restrain_shape: p_shape_to_be_contained is empty
+2026-10-22 21:47:33.913 DEBUG  ShapeSearchTree45Degree.restrain_shape: p_shape_to_be_contained is empty
+2026-10-22 21:47:33.913 DEBUG  ShapeSearchTree45Degree.restrain_shape: p_shape_to_be_contained is empty
+2026-10-22 21:47:34.023 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #3 of component #16 and pin #58 of component #23, because no connection was found between their nets.
+2026-10-22 21:47:34.118 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #6 of component #16 and pin #56 of component #23, because no connection was found between their nets.
+2026-10-22 21:47:34.204 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #8 of component #16 and pin #54 of component #23, because no connection was found between their nets.
+2026-10-22 21:47:34.253 DEBUG  InsertFoundConnectionAlgo: insert trace failed for net #4 at corner 20/20 on layer 1, trace width: 2500, from corner: 10, ok_point: (424098,-537943), target: (445800,-812150)
+2026-10-22 21:47:34.254 DEBUG  InsertFoundConnectionAlgo: insert trace failed for net #4
+2026-10-22 21:47:34.254 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between polylinetrace, pin #99 of component #23, pin #49 of component #23, pin #2 of component #23, pin of component #23, pin #21 of component #16, pin #20 of component #16, pin #17 of component #16, pin #10 of component #16, pin #1 of component #16, pin #10 of component #15, pin #1 of component #14, pin #1 of component #13, pin #1 of component #12, pin #1 of component #11, pin #1 of component #10, pin #1 of component #9, pin #1 of component #8, pin #1 of component #7, pin #1 of component #6, pin #1 of component #5, pin #1 of component #4, pin #1 of component #2 and polylinetrace, polylinetrace, pin #100 of component #23, pin #52 of component #23, pin #50 of component #23, because the new connection could not be inserted.
+2026-10-22 21:47:34.359 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between polylinetrace, polylinetrace, polylinetrace, pin of component #24, pin #53 of component #23, pin #27 of component #16, pin #24 of component #16, pin #19 of component #16, pin #18 of component #16, pin #14 of component #16, pin of component #10, pin of component #8, pin of component #7, pin of component #6, pin of component #5, pin of component #4, pin of component #3, pin of component #1 and pin #3 of component #23, because no connection was found between their nets.
+2026-10-22 21:47:34.437 DEBUG  InsertFoundConnectionAlgo: insert trace failed for net #9 at corner 21/21 on layer 0, trace width: 2500, from corner: 6, ok_point: (688212,-769977), target: (589200,-721400)
+2026-10-22 21:47:34.437 DEBUG  InsertFoundConnectionAlgo: insert trace failed for net #9
+2026-10-22 21:47:34.437 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #12 of component #16, pin #3 of component #15 and pin of component #17, because the new connection could not be inserted.
+2026-10-22 21:47:34.617 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #54 of component #23 and pin #8 of component #16, because no connection was found between their nets.
+2026-10-22 21:47:34.629 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #56 of component #23 and pin #6 of component #16, because no connection was found between their nets.
+2026-10-22 21:47:34.635 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #58 of component #23 and pin #3 of component #16, because no connection was found between their nets.
+2026-10-22 21:47:34.637 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #60 of component #23 and pin #2 of component #16, because no connection was found between their nets.
+2026-10-22 21:47:34.693 DEBUG  InsertFoundConnectionAlgo: insert trace failed for net #2 at corner 27/27 on layer 0, trace width: 2500, from corner: 8, ok_point: (617814,-644698), target: (602825,-850000)
+2026-10-22 21:47:34.694 DEBUG  InsertFoundConnectionAlgo: insert trace failed for net #2
+2026-10-22 21:47:34.694 DEBUG  [DE18DE\16EC5E] Autorouter Failed to route connection between pin #1 of component #1 and pin #8 of component #15, because the new connection could not be inserted.
+2026-10-22 21:47:34.731 DEBUG  ShapeSearchTree45Degree.restrain_shape: p_shape_to_be_contained is empty
+2026-10-22 21:47:35.066 INFO   [DE18DE\16EC5E] Auto-router pass #1 on board 'd005a32adcafa61c87e5bf7ea02993c9' was completed in 1.48 seconds with the score of 865.05 (18 unrouted).
+2026-10-22 21:47:35.071 DEBUG  === Performance Profile ===
+2026-10-22 21:47:35.071 DEBUG  === Routing Parameters ===
+2026-10-22 21:47:35.071 DEBUG    Via Costs: 50, Plane Via Costs: 5
+2026-10-22 21:47:35.071 DEBUG    Layer Costs (Preferred / Against):
+2026-10-22 21:47:35.071 DEBUG      Layer 1: 1.0 / 2.3
+2026-10-22 21:47:35.071 DEBUG      Layer 2: 1.0 / 1.8
+2026-10-22 21:47:35.071 DEBUG  
+2026-10-22 21:47:35.072 DEBUG    autoroute_item                          :     1377 ms total,       96 calls,     14 ms avg
+2026-10-22 21:47:35.072 DEBUG  
+2026-10-22 21:47:35.072 DEBUG  === Pass History ===
+2026-10-22 21:47:35.072 DEBUG    Pass 1  :   18 unrouted items,     1.47 s,   100 ripup cost
+2026-10-22 21:47:35.072 DEBUG  ===========================
+2026-10-22 21:47:35.074 INFO   [DE18DE\16EC5E] Auto-router session completed: started with 70 unrouted nets, completed in 1.53 seconds, final score: 865.05 (18 unrouted).
+2026-10-22 21:47:35.306 INFO   Saving '/tmp/claude-1000/-home-m-projects-m-sys/3c7b1891-73fd-4001-9784-ca4df186dc1b/scratchpad/t.ses'...

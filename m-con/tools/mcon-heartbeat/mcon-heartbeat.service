@@ -1,0 +1,10 @@
+# systemd unit for tools/mcon-heartbeat.sh. Install both files to /etc/systemd/system, copy the script to
+# /usr/local/bin, set MCON_NET_IP, then: systemctl enable --now mcon-heartbeat.timer
+# generated_by: claude-fable-5-1 (D-61)
+[Unit]
+Description=m-con heartbeat to the net node
+
+[Service]
+Type=oneshot
+Environment=MCON_NET_IP=192.168.1.250
+ExecStart=/usr/local/bin/mcon-heartbeat.sh

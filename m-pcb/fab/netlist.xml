@@ -1,0 +1,2247 @@
+(export
+	(version "E")
+	(design
+		(source "/home/user/projects/m-pcb/board/m-pcb.kicad_sch")
+		(date "2026-10-22T18:45:33")
+		(tool "Eeschema 10.0.4")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "m-pcb")
+				(company)
+				(rev "0")
+				(date "2026-10-22")
+				(source "m-pcb.kicad_sch")
+				(comment
+					(number "1")
+					(value "generated_by: claude-fable-5-1")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components
+		(comp
+			(ref "U1")
+			(value "Mojo_V3")
+			(footprint "m-pcb:Mojo-V3_upright")
+			(datasheet "${KIPRJMOD}/../datasheets/embedded-micro-mojo-v3-schematic.pdf")
+			(description "Mojo V3 under this shield; pins down into its female headers")
+			(fields
+				(field
+					(name "Footprint") "m-pcb:Mojo-V3_upright")
+				(field
+					(name "Datasheet") "${KIPRJMOD}/../datasheets/embedded-micro-mojo-v3-schematic.pdf")
+				(field
+					(name "Description") "Mojo V3 under this shield; pins down into its female headers")
+			)
+			(libsource
+				(lib "m-pcb")
+				(part "Mojo_V3")
+				(description "Embedded Micro Mojo V3: Spartan-6 XC6SLX9 TQG144 with an ATmega32U4 USB loader; unit A = SV1 (bottom header, JTAG, DONE, SUSPEND, reset), unit B = SV2 (top header), unit C = JP2 (AVR ADC inputs, AREF). Silk RAW is +5V, silk +V is the regulated +3V3. Pin numbers are the footprint pads. generated_by: claude-fable-5-1")
+			)
+			(property
+				(name "Sheetname")
+				(value "m-pcb")
+			)
+			(property
+				(name "Sheetfile")
+				(value "m-pcb.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mojo fpga spartan6")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Mojo-V3*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6c20bc7c-7d66-4bd3-8841-1548f9f3fa3e" "fb558820-b791-40ef-b4d8-6daedd699eaf"
+				"6abac2f3-7350-459c-b30a-91979674ffcb"
+			)
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "17")
+						)
+						(pin
+							(num "19")
+						)
+						(pin
+							(num "21")
+						)
+						(pin
+							(num "23")
+						)
+						(pin
+							(num "25")
+						)
+						(pin
+							(num "27")
+						)
+						(pin
+							(num "29")
+						)
+						(pin
+							(num "31")
+						)
+						(pin
+							(num "33")
+						)
+						(pin
+							(num "35")
+						)
+						(pin
+							(num "37")
+						)
+						(pin
+							(num "39")
+						)
+						(pin
+							(num "41")
+						)
+						(pin
+							(num "43")
+						)
+						(pin
+							(num "45")
+						)
+						(pin
+							(num "47")
+						)
+						(pin
+							(num "49")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "16")
+						)
+						(pin
+							(num "18")
+						)
+						(pin
+							(num "20")
+						)
+						(pin
+							(num "22")
+						)
+						(pin
+							(num "24")
+						)
+						(pin
+							(num "26")
+						)
+						(pin
+							(num "28")
+						)
+						(pin
+							(num "30")
+						)
+						(pin
+							(num "32")
+						)
+						(pin
+							(num "34")
+						)
+						(pin
+							(num "36")
+						)
+						(pin
+							(num "38")
+						)
+						(pin
+							(num "40")
+						)
+						(pin
+							(num "42")
+						)
+						(pin
+							(num "44")
+						)
+						(pin
+							(num "46")
+						)
+						(pin
+							(num "48")
+						)
+						(pin
+							(num "50")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "51")
+						)
+						(pin
+							(num "53")
+						)
+						(pin
+							(num "55")
+						)
+						(pin
+							(num "57")
+						)
+						(pin
+							(num "59")
+						)
+						(pin
+							(num "61")
+						)
+						(pin
+							(num "63")
+						)
+						(pin
+							(num "65")
+						)
+						(pin
+							(num "67")
+						)
+						(pin
+							(num "69")
+						)
+						(pin
+							(num "71")
+						)
+						(pin
+							(num "73")
+						)
+						(pin
+							(num "75")
+						)
+						(pin
+							(num "77")
+						)
+						(pin
+							(num "79")
+						)
+						(pin
+							(num "81")
+						)
+						(pin
+							(num "83")
+						)
+						(pin
+							(num "85")
+						)
+						(pin
+							(num "87")
+						)
+						(pin
+							(num "89")
+						)
+						(pin
+							(num "91")
+						)
+						(pin
+							(num "93")
+						)
+						(pin
+							(num "95")
+						)
+						(pin
+							(num "97")
+						)
+						(pin
+							(num "99")
+						)
+						(pin
+							(num "52")
+						)
+						(pin
+							(num "54")
+						)
+						(pin
+							(num "56")
+						)
+						(pin
+							(num "58")
+						)
+						(pin
+							(num "60")
+						)
+						(pin
+							(num "62")
+						)
+						(pin
+							(num "64")
+						)
+						(pin
+							(num "66")
+						)
+						(pin
+							(num "68")
+						)
+						(pin
+							(num "70")
+						)
+						(pin
+							(num "72")
+						)
+						(pin
+							(num "74")
+						)
+						(pin
+							(num "76")
+						)
+						(pin
+							(num "78")
+						)
+						(pin
+							(num "80")
+						)
+						(pin
+							(num "82")
+						)
+						(pin
+							(num "84")
+						)
+						(pin
+							(num "86")
+						)
+						(pin
+							(num "88")
+						)
+						(pin
+							(num "90")
+						)
+						(pin
+							(num "92")
+						)
+						(pin
+							(num "94")
+						)
+						(pin
+							(num "96")
+						)
+						(pin
+							(num "98")
+						)
+						(pin
+							(num "100")
+						)
+					)
+				)
+				(unit
+					(name "C")
+					(pins
+						(pin
+							(num "101")
+						)
+						(pin
+							(num "103")
+						)
+						(pin
+							(num "105")
+						)
+						(pin
+							(num "107")
+						)
+						(pin
+							(num "109")
+						)
+						(pin
+							(num "102")
+						)
+						(pin
+							(num "104")
+						)
+						(pin
+							(num "106")
+						)
+						(pin
+							(num "108")
+						)
+						(pin
+							(num "110")
+						)
+					)
+				)
+			)
+		)
+	)
+	(groups)
+	(variants)
+	(libparts
+		(libpart
+			(lib "m-pcb")
+			(part "Mojo_V3")
+			(description "Embedded Micro Mojo V3: Spartan-6 XC6SLX9 TQG144 with an ATmega32U4 USB loader; unit A = SV1 (bottom header, JTAG, DONE, SUSPEND, reset), unit B = SV2 (top header), unit C = JP2 (AVR ADC inputs, AREF). Silk RAW is +5V, silk +V is the regulated +3V3. Pin numbers are the footprint pads. generated_by: claude-fable-5-1")
+			(docs "${KIPRJMOD}/../datasheets/embedded-micro-mojo-v3-schematic.pdf")
+			(footprints
+				(fp "Mojo-V3*")
+			)
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "Mojo_V3")
+				(field
+					(name "Footprint") "m-pcb:Mojo-V3_facedown")
+				(field
+					(name "Datasheet") "${KIPRJMOD}/../datasheets/embedded-micro-mojo-v3-schematic.pdf")
+				(field
+					(name "Description") "Embedded Micro Mojo V3: Spartan-6 XC6SLX9 TQG144 with an ATmega32U4 USB loader; unit A = SV1 (bottom header, JTAG, DONE, SUSPEND, reset), unit B = SV2 (top header), unit C = JP2 (AVR ADC inputs, AREF). Silk RAW is +5V, silk +V is the regulated +3V3. Pin numbers are the footprint pads. generated_by: claude-fable-5-1")
+				(field
+					(name "Manufacturer") "Embedded Micro (Alchitry)")
+				(field
+					(name "MPN") "Mojo V3")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "+5V")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "4")
+					(name "+3V3")
+					(type "power_out")
+				)
+				(pin
+					(num "5")
+					(name "SUSPEND")
+					(type "output")
+				)
+				(pin
+					(num "6")
+					(name "DONE")
+					(type "output")
+				)
+				(pin
+					(num "7")
+					(name "P58")
+					(type "bidirectional")
+				)
+				(pin
+					(num "8")
+					(name "P57")
+					(type "bidirectional")
+				)
+				(pin
+					(num "9")
+					(name "P67")
+					(type "bidirectional")
+				)
+				(pin
+					(num "10")
+					(name "P66")
+					(type "bidirectional")
+				)
+				(pin
+					(num "11")
+					(name "P75")
+					(type "bidirectional")
+				)
+				(pin
+					(num "12")
+					(name "P74")
+					(type "bidirectional")
+				)
+				(pin
+					(num "13")
+					(name "P79")
+					(type "bidirectional")
+				)
+				(pin
+					(num "14")
+					(name "P78")
+					(type "bidirectional")
+				)
+				(pin
+					(num "15")
+					(name "P81")
+					(type "bidirectional")
+				)
+				(pin
+					(num "16")
+					(name "P80")
+					(type "bidirectional")
+				)
+				(pin
+					(num "17")
+					(name "P83")
+					(type "bidirectional")
+				)
+				(pin
+					(num "18")
+					(name "P82")
+					(type "bidirectional")
+				)
+				(pin
+					(num "19")
+					(name "P85")
+					(type "bidirectional")
+				)
+				(pin
+					(num "20")
+					(name "P84")
+					(type "bidirectional")
+				)
+				(pin
+					(num "21")
+					(name "P88")
+					(type "bidirectional")
+				)
+				(pin
+					(num "22")
+					(name "P87")
+					(type "bidirectional")
+				)
+				(pin
+					(num "23")
+					(name "P93")
+					(type "bidirectional")
+				)
+				(pin
+					(num "24")
+					(name "P92")
+					(type "bidirectional")
+				)
+				(pin
+					(num "25")
+					(name "P95")
+					(type "bidirectional")
+				)
+				(pin
+					(num "26")
+					(name "P94")
+					(type "bidirectional")
+				)
+				(pin
+					(num "27")
+					(name "P98")
+					(type "bidirectional")
+				)
+				(pin
+					(num "28")
+					(name "P97")
+					(type "bidirectional")
+				)
+				(pin
+					(num "29")
+					(name "P100")
+					(type "bidirectional")
+				)
+				(pin
+					(num "30")
+					(name "P99")
+					(type "bidirectional")
+				)
+				(pin
+					(num "31")
+					(name "P102")
+					(type "bidirectional")
+				)
+				(pin
+					(num "32")
+					(name "P101")
+					(type "bidirectional")
+				)
+				(pin
+					(num "33")
+					(name "P105")
+					(type "bidirectional")
+				)
+				(pin
+					(num "34")
+					(name "P104")
+					(type "bidirectional")
+				)
+				(pin
+					(num "35")
+					(name "P112")
+					(type "bidirectional")
+				)
+				(pin
+					(num "36")
+					(name "P111")
+					(type "bidirectional")
+				)
+				(pin
+					(num "37")
+					(name "P115")
+					(type "bidirectional")
+				)
+				(pin
+					(num "38")
+					(name "P114")
+					(type "bidirectional")
+				)
+				(pin
+					(num "39")
+					(name "P117")
+					(type "bidirectional")
+				)
+				(pin
+					(num "40")
+					(name "P116")
+					(type "bidirectional")
+				)
+				(pin
+					(num "41")
+					(name "P119")
+					(type "bidirectional")
+				)
+				(pin
+					(num "42")
+					(name "P118")
+					(type "bidirectional")
+				)
+				(pin
+					(num "43")
+					(name "P121")
+					(type "bidirectional")
+				)
+				(pin
+					(num "44")
+					(name "P120")
+					(type "bidirectional")
+				)
+				(pin
+					(num "45")
+					(name "TMS")
+					(type "input")
+				)
+				(pin
+					(num "46")
+					(name "TDO")
+					(type "output")
+				)
+				(pin
+					(num "47")
+					(name "TDI")
+					(type "input")
+				)
+				(pin
+					(num "48")
+					(name "TCK")
+					(type "input")
+				)
+				(pin
+					(num "49")
+					(name "RST_P38")
+					(type "bidirectional")
+				)
+				(pin
+					(num "50")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "51")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "52")
+					(name "+5V")
+					(type "passive")
+				)
+				(pin
+					(num "53")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "54")
+					(name "+3V3")
+					(type "power_out")
+				)
+				(pin
+					(num "55")
+					(name "P51")
+					(type "bidirectional")
+				)
+				(pin
+					(num "56")
+					(name "P50")
+					(type "bidirectional")
+				)
+				(pin
+					(num "57")
+					(name "P41")
+					(type "bidirectional")
+				)
+				(pin
+					(num "58")
+					(name "P40")
+					(type "bidirectional")
+				)
+				(pin
+					(num "59")
+					(name "P35")
+					(type "bidirectional")
+				)
+				(pin
+					(num "60")
+					(name "P34")
+					(type "bidirectional")
+				)
+				(pin
+					(num "61")
+					(name "P33")
+					(type "bidirectional")
+				)
+				(pin
+					(num "62")
+					(name "P32")
+					(type "bidirectional")
+				)
+				(pin
+					(num "63")
+					(name "P30")
+					(type "bidirectional")
+				)
+				(pin
+					(num "64")
+					(name "P29")
+					(type "bidirectional")
+				)
+				(pin
+					(num "65")
+					(name "P27")
+					(type "bidirectional")
+				)
+				(pin
+					(num "66")
+					(name "P26")
+					(type "bidirectional")
+				)
+				(pin
+					(num "67")
+					(name "P24")
+					(type "bidirectional")
+				)
+				(pin
+					(num "68")
+					(name "P23")
+					(type "bidirectional")
+				)
+				(pin
+					(num "69")
+					(name "P22")
+					(type "bidirectional")
+				)
+				(pin
+					(num "70")
+					(name "P21")
+					(type "bidirectional")
+				)
+				(pin
+					(num "71")
+					(name "P17")
+					(type "bidirectional")
+				)
+				(pin
+					(num "72")
+					(name "P16")
+					(type "bidirectional")
+				)
+				(pin
+					(num "73")
+					(name "P15")
+					(type "bidirectional")
+				)
+				(pin
+					(num "74")
+					(name "P14")
+					(type "bidirectional")
+				)
+				(pin
+					(num "75")
+					(name "P12")
+					(type "bidirectional")
+				)
+				(pin
+					(num "76")
+					(name "P11")
+					(type "bidirectional")
+				)
+				(pin
+					(num "77")
+					(name "P10")
+					(type "bidirectional")
+				)
+				(pin
+					(num "78")
+					(name "P9")
+					(type "bidirectional")
+				)
+				(pin
+					(num "79")
+					(name "P8")
+					(type "bidirectional")
+				)
+				(pin
+					(num "80")
+					(name "P7")
+					(type "bidirectional")
+				)
+				(pin
+					(num "81")
+					(name "P6")
+					(type "bidirectional")
+				)
+				(pin
+					(num "82")
+					(name "P5")
+					(type "bidirectional")
+				)
+				(pin
+					(num "83")
+					(name "P2")
+					(type "bidirectional")
+				)
+				(pin
+					(num "84")
+					(name "P1")
+					(type "bidirectional")
+				)
+				(pin
+					(num "85")
+					(name "P144")
+					(type "bidirectional")
+				)
+				(pin
+					(num "86")
+					(name "P143")
+					(type "bidirectional")
+				)
+				(pin
+					(num "87")
+					(name "P142")
+					(type "bidirectional")
+				)
+				(pin
+					(num "88")
+					(name "P141")
+					(type "bidirectional")
+				)
+				(pin
+					(num "89")
+					(name "P140")
+					(type "bidirectional")
+				)
+				(pin
+					(num "90")
+					(name "P139")
+					(type "bidirectional")
+				)
+				(pin
+					(num "91")
+					(name "P138")
+					(type "bidirectional")
+				)
+				(pin
+					(num "92")
+					(name "P137")
+					(type "bidirectional")
+				)
+				(pin
+					(num "93")
+					(name "P134")
+					(type "bidirectional")
+				)
+				(pin
+					(num "94")
+					(name "P133")
+					(type "bidirectional")
+				)
+				(pin
+					(num "95")
+					(name "P132")
+					(type "bidirectional")
+				)
+				(pin
+					(num "96")
+					(name "P131")
+					(type "bidirectional")
+				)
+				(pin
+					(num "97")
+					(name "P127")
+					(type "bidirectional")
+				)
+				(pin
+					(num "98")
+					(name "P126")
+					(type "bidirectional")
+				)
+				(pin
+					(num "99")
+					(name "P124")
+					(type "bidirectional")
+				)
+				(pin
+					(num "100")
+					(name "P123")
+					(type "bidirectional")
+				)
+				(pin
+					(num "101")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "102")
+					(name "AREF")
+					(type "input")
+				)
+				(pin
+					(num "103")
+					(name "A8")
+					(type "input")
+				)
+				(pin
+					(num "104")
+					(name "A9")
+					(type "input")
+				)
+				(pin
+					(num "105")
+					(name "A6")
+					(type "input")
+				)
+				(pin
+					(num "106")
+					(name "A7")
+					(type "input")
+				)
+				(pin
+					(num "107")
+					(name "A4")
+					(type "input")
+				)
+				(pin
+					(num "108")
+					(name "A5")
+					(type "input")
+				)
+				(pin
+					(num "109")
+					(name "A0")
+					(type "input")
+				)
+				(pin
+					(num "110")
+					(name "A1")
+					(type "input")
+				)
+			)
+		)
+	)
+	(libraries
+		(library
+			(logical "m-pcb")
+			(uri "${KIPRJMOD}/../library/symbols/m-pcb.kicad_sym")
+		)
+	)
+	(nets
+		(net
+			(code "1")
+			(name "unconnected-(U1A-+3V3-Pad4)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "4")
+				(pinfunction "+3V3_4")
+				(pintype "power_out")
+			)
+		)
+		(net
+			(code "2")
+			(name "unconnected-(U1A-+5V-Pad2)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "2")
+				(pinfunction "+5V_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "3")
+			(name "unconnected-(U1A-DONE-Pad6)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "6")
+				(pinfunction "DONE_6")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "4")
+			(name "unconnected-(U1A-GND-Pad1)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "1")
+				(pinfunction "GND_1")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "5")
+			(name "unconnected-(U1A-GND-Pad3)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "6")
+			(name "unconnected-(U1A-GND-Pad50)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "50")
+				(pinfunction "GND_50")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "7")
+			(name "unconnected-(U1A-P57-Pad8)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "8")
+				(pinfunction "P57_8")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "8")
+			(name "unconnected-(U1A-P58-Pad7)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "7")
+				(pinfunction "P58_7")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "9")
+			(name "unconnected-(U1A-P66-Pad10)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "10")
+				(pinfunction "P66_10")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "10")
+			(name "unconnected-(U1A-P67-Pad9)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "9")
+				(pinfunction "P67_9")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "11")
+			(name "unconnected-(U1A-P74-Pad12)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "12")
+				(pinfunction "P74_12")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "12")
+			(name "unconnected-(U1A-P75-Pad11)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "11")
+				(pinfunction "P75_11")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "13")
+			(name "unconnected-(U1A-P78-Pad14)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "14")
+				(pinfunction "P78_14")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "14")
+			(name "unconnected-(U1A-P79-Pad13)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "13")
+				(pinfunction "P79_13")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "15")
+			(name "unconnected-(U1A-P80-Pad16)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "16")
+				(pinfunction "P80_16")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "16")
+			(name "unconnected-(U1A-P81-Pad15)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "15")
+				(pinfunction "P81_15")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "17")
+			(name "unconnected-(U1A-P82-Pad18)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "18")
+				(pinfunction "P82_18")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "18")
+			(name "unconnected-(U1A-P83-Pad17)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "17")
+				(pinfunction "P83_17")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "19")
+			(name "unconnected-(U1A-P84-Pad20)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "20")
+				(pinfunction "P84_20")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "20")
+			(name "unconnected-(U1A-P85-Pad19)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "19")
+				(pinfunction "P85_19")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "21")
+			(name "unconnected-(U1A-P87-Pad22)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "22")
+				(pinfunction "P87_22")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "22")
+			(name "unconnected-(U1A-P88-Pad21)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "21")
+				(pinfunction "P88_21")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "23")
+			(name "unconnected-(U1A-P92-Pad24)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "24")
+				(pinfunction "P92_24")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "24")
+			(name "unconnected-(U1A-P93-Pad23)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "23")
+				(pinfunction "P93_23")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "25")
+			(name "unconnected-(U1A-P94-Pad26)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "26")
+				(pinfunction "P94_26")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "26")
+			(name "unconnected-(U1A-P95-Pad25)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "25")
+				(pinfunction "P95_25")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "27")
+			(name "unconnected-(U1A-P97-Pad28)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "28")
+				(pinfunction "P97_28")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "28")
+			(name "unconnected-(U1A-P98-Pad27)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "27")
+				(pinfunction "P98_27")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "29")
+			(name "unconnected-(U1A-P99-Pad30)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "30")
+				(pinfunction "P99_30")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "30")
+			(name "unconnected-(U1A-P100-Pad29)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "29")
+				(pinfunction "P100_29")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "31")
+			(name "unconnected-(U1A-P101-Pad32)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "32")
+				(pinfunction "P101_32")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "32")
+			(name "unconnected-(U1A-P102-Pad31)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "31")
+				(pinfunction "P102_31")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "33")
+			(name "unconnected-(U1A-P104-Pad34)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "34")
+				(pinfunction "P104_34")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "34")
+			(name "unconnected-(U1A-P105-Pad33)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "33")
+				(pinfunction "P105_33")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "35")
+			(name "unconnected-(U1A-P111-Pad36)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "36")
+				(pinfunction "P111_36")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "36")
+			(name "unconnected-(U1A-P112-Pad35)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "35")
+				(pinfunction "P112_35")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "37")
+			(name "unconnected-(U1A-P114-Pad38)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "38")
+				(pinfunction "P114_38")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "38")
+			(name "unconnected-(U1A-P115-Pad37)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "37")
+				(pinfunction "P115_37")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "39")
+			(name "unconnected-(U1A-P116-Pad40)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "40")
+				(pinfunction "P116_40")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "40")
+			(name "unconnected-(U1A-P117-Pad39)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "39")
+				(pinfunction "P117_39")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "41")
+			(name "unconnected-(U1A-P118-Pad42)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "42")
+				(pinfunction "P118_42")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "42")
+			(name "unconnected-(U1A-P119-Pad41)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "41")
+				(pinfunction "P119_41")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "43")
+			(name "unconnected-(U1A-P120-Pad44)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "44")
+				(pinfunction "P120_44")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "44")
+			(name "unconnected-(U1A-P121-Pad43)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "43")
+				(pinfunction "P121_43")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "45")
+			(name "unconnected-(U1A-RST_P38-Pad49)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "49")
+				(pinfunction "RST_P38_49")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "46")
+			(name "unconnected-(U1A-SUSPEND-Pad5)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "5")
+				(pinfunction "SUSPEND_5")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "47")
+			(name "unconnected-(U1A-TCK-Pad48)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "48")
+				(pinfunction "TCK_48")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "48")
+			(name "unconnected-(U1A-TDI-Pad47)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "47")
+				(pinfunction "TDI_47")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "49")
+			(name "unconnected-(U1A-TDO-Pad46)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "46")
+				(pinfunction "TDO_46")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "50")
+			(name "unconnected-(U1A-TMS-Pad45)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "45")
+				(pinfunction "TMS_45")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "51")
+			(name "unconnected-(U1B-+3V3-Pad54)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "54")
+				(pinfunction "+3V3_54")
+				(pintype "power_out")
+			)
+		)
+		(net
+			(code "52")
+			(name "unconnected-(U1B-+5V-Pad52)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "52")
+				(pinfunction "+5V_52")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "53")
+			(name "unconnected-(U1B-GND-Pad51)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "51")
+				(pinfunction "GND_51")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "54")
+			(name "unconnected-(U1B-GND-Pad53)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "53")
+				(pinfunction "GND_53")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "55")
+			(name "unconnected-(U1B-P1-Pad84)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "84")
+				(pinfunction "P1_84")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "56")
+			(name "unconnected-(U1B-P2-Pad83)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "83")
+				(pinfunction "P2_83")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "57")
+			(name "unconnected-(U1B-P5-Pad82)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "82")
+				(pinfunction "P5_82")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "58")
+			(name "unconnected-(U1B-P6-Pad81)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "81")
+				(pinfunction "P6_81")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "59")
+			(name "unconnected-(U1B-P7-Pad80)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "80")
+				(pinfunction "P7_80")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "60")
+			(name "unconnected-(U1B-P8-Pad79)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "79")
+				(pinfunction "P8_79")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "61")
+			(name "unconnected-(U1B-P9-Pad78)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "78")
+				(pinfunction "P9_78")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "62")
+			(name "unconnected-(U1B-P10-Pad77)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "77")
+				(pinfunction "P10_77")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "63")
+			(name "unconnected-(U1B-P11-Pad76)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "76")
+				(pinfunction "P11_76")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "64")
+			(name "unconnected-(U1B-P12-Pad75)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "75")
+				(pinfunction "P12_75")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "65")
+			(name "unconnected-(U1B-P14-Pad74)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "74")
+				(pinfunction "P14_74")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "66")
+			(name "unconnected-(U1B-P15-Pad73)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "73")
+				(pinfunction "P15_73")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "67")
+			(name "unconnected-(U1B-P16-Pad72)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "72")
+				(pinfunction "P16_72")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "68")
+			(name "unconnected-(U1B-P17-Pad71)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "71")
+				(pinfunction "P17_71")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "69")
+			(name "unconnected-(U1B-P21-Pad70)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "70")
+				(pinfunction "P21_70")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "70")
+			(name "unconnected-(U1B-P22-Pad69)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "69")
+				(pinfunction "P22_69")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "71")
+			(name "unconnected-(U1B-P23-Pad68)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "68")
+				(pinfunction "P23_68")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "72")
+			(name "unconnected-(U1B-P24-Pad67)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "67")
+				(pinfunction "P24_67")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "73")
+			(name "unconnected-(U1B-P26-Pad66)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "66")
+				(pinfunction "P26_66")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "74")
+			(name "unconnected-(U1B-P27-Pad65)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "65")
+				(pinfunction "P27_65")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "75")
+			(name "unconnected-(U1B-P29-Pad64)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "64")
+				(pinfunction "P29_64")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "76")
+			(name "unconnected-(U1B-P30-Pad63)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "63")
+				(pinfunction "P30_63")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "77")
+			(name "unconnected-(U1B-P32-Pad62)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "62")
+				(pinfunction "P32_62")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "78")
+			(name "unconnected-(U1B-P33-Pad61)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "61")
+				(pinfunction "P33_61")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "79")
+			(name "unconnected-(U1B-P34-Pad60)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "60")
+				(pinfunction "P34_60")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "80")
+			(name "unconnected-(U1B-P35-Pad59)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "59")
+				(pinfunction "P35_59")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "81")
+			(name "unconnected-(U1B-P40-Pad58)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "58")
+				(pinfunction "P40_58")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "82")
+			(name "unconnected-(U1B-P41-Pad57)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "57")
+				(pinfunction "P41_57")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "83")
+			(name "unconnected-(U1B-P50-Pad56)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "56")
+				(pinfunction "P50_56")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "84")
+			(name "unconnected-(U1B-P51-Pad55)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "55")
+				(pinfunction "P51_55")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "85")
+			(name "unconnected-(U1B-P123-Pad100)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "100")
+				(pinfunction "P123_100")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "86")
+			(name "unconnected-(U1B-P124-Pad99)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "99")
+				(pinfunction "P124_99")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "87")
+			(name "unconnected-(U1B-P126-Pad98)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "98")
+				(pinfunction "P126_98")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "88")
+			(name "unconnected-(U1B-P127-Pad97)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "97")
+				(pinfunction "P127_97")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "89")
+			(name "unconnected-(U1B-P131-Pad96)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "96")
+				(pinfunction "P131_96")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "90")
+			(name "unconnected-(U1B-P132-Pad95)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "95")
+				(pinfunction "P132_95")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "91")
+			(name "unconnected-(U1B-P133-Pad94)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "94")
+				(pinfunction "P133_94")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "92")
+			(name "unconnected-(U1B-P134-Pad93)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "93")
+				(pinfunction "P134_93")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "93")
+			(name "unconnected-(U1B-P137-Pad92)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "92")
+				(pinfunction "P137_92")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "94")
+			(name "unconnected-(U1B-P138-Pad91)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "91")
+				(pinfunction "P138_91")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "95")
+			(name "unconnected-(U1B-P139-Pad90)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "90")
+				(pinfunction "P139_90")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "96")
+			(name "unconnected-(U1B-P140-Pad89)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "89")
+				(pinfunction "P140_89")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "97")
+			(name "unconnected-(U1B-P141-Pad88)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "88")
+				(pinfunction "P141_88")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "98")
+			(name "unconnected-(U1B-P142-Pad87)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "87")
+				(pinfunction "P142_87")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "99")
+			(name "unconnected-(U1B-P143-Pad86)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "86")
+				(pinfunction "P143_86")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "100")
+			(name "unconnected-(U1B-P144-Pad85)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "85")
+				(pinfunction "P144_85")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "101")
+			(name "unconnected-(U1C-A0-Pad109)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "109")
+				(pinfunction "A0_109")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "102")
+			(name "unconnected-(U1C-A1-Pad110)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "110")
+				(pinfunction "A1_110")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "103")
+			(name "unconnected-(U1C-A4-Pad107)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "107")
+				(pinfunction "A4_107")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "104")
+			(name "unconnected-(U1C-A5-Pad108)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "108")
+				(pinfunction "A5_108")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "105")
+			(name "unconnected-(U1C-A6-Pad105)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "105")
+				(pinfunction "A6_105")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "106")
+			(name "unconnected-(U1C-A7-Pad106)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "106")
+				(pinfunction "A7_106")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "107")
+			(name "unconnected-(U1C-A8-Pad103)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "103")
+				(pinfunction "A8_103")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "108")
+			(name "unconnected-(U1C-A9-Pad104)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "104")
+				(pinfunction "A9_104")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "109")
+			(name "unconnected-(U1C-AREF-Pad102)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "102")
+				(pinfunction "AREF_102")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "110")
+			(name "unconnected-(U1C-GND-Pad101)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "101")
+				(pinfunction "GND_101")
+				(pintype "power_in")
+			)
+		)
+	)
+)

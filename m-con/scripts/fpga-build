@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# fpga-build -- build a Spartan-6 bitstream for the Mojo from the RTL, using Xilinx ISE 14.7
+# through the flake's `ise-fhs` environment (ISE itself is installed at ~/opt/Xilinx; see
+# docs/runbooks/ise-install.md, m-sys D-152/D-206). Produces fpga/build/<top>.bit and .bin.
+#
+#   scripts/fpga-build [top] [part]
+#   top   default mojo_top          part  default xc6slx9-2tqg144  (Mojo V3)
+#
+# The project lists all fpga/rtl/*.v; xst's -top prunes to the chosen top's hierarchy.
+# generated_by: claude-opus-4-8
+set -euo pipefail
+
+TOP="${1:-mojo_top}"
+PART="${2:-xc6slx9-2tqg144}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BD="$ROOT/fpga/build"
+UCF="$ROOT/fpga/constraints/$TOP.ucf"        # per-top constraints if present,
+[ -f "$UCF" ] || UCF="$ROOT/fpga/constraints/mojo.ucf"   # else the default Mojo pinout
+ISE_FLAKE="${ISE_FLAKE:-$ROOT}"          # flake providing #ise-fhs (this repo by default)
+LIC="${XILINXD_LICENSE_FILE:-$HOME/opt/Xilinx/Xilinx.lic}"
+SETTINGS="$HOME/opt/Xilinx/14.7/ISE_DS/settings64.sh"
+
+[ -f "$SETTINGS" ] || { echo "ISE not installed ($SETTINGS missing) -- see docs/runbooks/ise-install.md"; exit 1; }
+[ -f "$LIC" ] || { echo "no ISE licence at $LIC -- see docs/runbooks/ise-install.md"; exit 1; }
+mkdir -p "$BD"
+
+# synthesis project + script
+: > "$BD/$TOP.prj"
+for f in "$ROOT"/fpga/rtl/*.v; do echo "verilog work \"$f\""; done >> "$BD/$TOP.prj"
+printf 'run\n-ifn %s.prj\n-ofn %s.ngc\n-p %s\n-top %s\n-opt_mode Speed\n-opt_level 1\n' \
+  "$TOP" "$TOP" "$PART" "$TOP" > "$BD/$TOP.xst"
+
+# run the full flow inside the FHS env
+nix run "$ISE_FLAKE#ise-fhs" -- -c "
+  set -e
+  source '$SETTINGS' >/dev/null 2>&1
+  export XILINXD_LICENSE_FILE='$LIC'
+  cd '$BD'
+  xst      -intstyle xflow -ifn '$TOP.xst' -ofn '$TOP.syr'
+  ngdbuild -intstyle xflow -p '$PART' -uc '$UCF' '$TOP.ngc' '$TOP.ngd'
+  map      -intstyle xflow -p '$PART' -w -o '${TOP}_map.ncd' '$TOP.ngd' '$TOP.pcf'
+  par      -intstyle xflow -w '${TOP}_map.ncd' '$TOP.ncd' '$TOP.pcf'
+  bitgen   -intstyle xflow -w -g Binary:Yes '$TOP.ncd' '$TOP.bit' '$TOP.pcf'
+"
+echo
+ls -l "$BD/$TOP.bit" "$BD/$TOP.bin"
+echo "bitstream ready: fpga/build/$TOP.bit (+ .bin) -- load it with: just mojo-flash"

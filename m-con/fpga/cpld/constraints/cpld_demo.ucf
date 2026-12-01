@@ -1,0 +1,15 @@
+# cpld_demo.ucf -- pin constraints for the CoolRunner-II XC2C64A bring-up demo on the Dangerous
+# Prototypes CPLD breakout (XC2C64A-7-VQ44). All I/O 3.3 V (LVCMOS33); the breakout's own regulators
+# set VCCIO, and the crystal pads are empty so there is no clock pin to constrain.
+#
+# The pins below are COMMENTED OUT: without them the fitter auto-places every I/O, which still yields a
+# valid part (JTAG writes the whole fuse array). To make the demo light the RIGHT LEDs, uncomment and
+# set each LOC to the VQ44 pin your header wiring uses -- read them off the breakout's pinout, the same
+# way the FRAM/RTC/SD pins were taken from the board. Then rebuild:  just cpld-build cpld_demo
+# generated_by: claude-opus-4-8 (D-61)
+
+# NET "btn"    LOC = "P..." | IOSTANDARD = LVCMOS33;   # on-board push button
+# NET "led<0>" LOC = "P..." | IOSTANDARD = LVCMOS33;   # lights when btn is low
+# NET "led<1>" LOC = "P..." | IOSTANDARD = LVCMOS33;   # lights when btn is high
+# NET "led<2>" LOC = "P..." | IOSTANDARD = LVCMOS33;   # always on  (static-high test)
+# NET "led<3>" LOC = "P..." | IOSTANDARD = LVCMOS33;   # always off (static-low test)

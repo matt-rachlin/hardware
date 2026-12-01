@@ -1,0 +1,16 @@
+part_number,manufacturer,description,package,qty,location,datasheet,notes
+ATmega2561,Microchip (Atmel),8-bit AVR MCU 256 KB flash 8 KB SRAM 4 KB EEPROM,TQFP-64,,,reference/datasheets/atmega2561/,quantity and variant (-16AU or V) to record
+AVRISP,Atmel,In-system programmer original serial model,,1,,reference/programmers/,protocol depends on firmware; see docs/runbooks/programming.md
+Arduino Nano,Arduino or clone,Nano with an FTDI FT232RL USB bridge (v3 with ATmega328P expected; chip and bootloader baud to confirm with just probe nano),,1,,reference/vendor-boards/,node nano: the ISP programmer for core (docs/runbooks/nano-as-isp.md)
+Arduino Uno,Arduino or clone,Uno R3 boards (ATmega328P 16 MHz),,2,,reference/vendor-boards/,node net (Ethernet + DS3231 RTC) and node hmi (TFT touch)
+Ethernet shield,Seeed Studio,Ethernet Shield V1.1 (WIZnet W5100) for the Uno,,1,,reference/datasheets/w5100/,node net; SPI on D10-D13; verified on the network
+Graphic mono LCD,,Graphic monochrome LCD module,,1,,,controller and resolution to confirm; node core
+SD card socket or module,,SD card in SPI mode,,,,,module with level shifter and regulator or bare socket; to confirm
+Flash memory chip,,SPI NOR or other flash memory,,,,,part number and purpose to confirm
+DS3231SN,Analog Devices (Maxim),RTC with TCXO+crystal, two alarms, temperature sensor,SO-16,1,,reference/datasheets/ds3231/,the Mojo nexus (moved from net, MC-26); I2C 0x68; verified on an Uno before the move
+Buttons and switches,,Momentary buttons and toggle or slide switches,,,,,count to record
+Buzzer,,Piezo or magnetic buzzer,,1,,,active or passive to record
+LEDs,,Indicator LEDs,,,,,colours and count to record
+NHD-2.23-12832UCY3,Newhaven Display,128x32 graphic OLED SSD1305 8-bit 8080 parallel 3.3V,20-pin 2.54mm,1,,reference/datasheets/nhd-2.23-12832ucy3/,node nexus; MC-25; driven from FPGA RTL (verified in sim)
+Mojo V3,Embedded Micro,Spartan-6 XC6SLX9 FPGA board with an ATmega32U4 that owns USB and loads the bitstream,,1,,,node nexus; on m-admin 29dd:8001 /dev/mojo; 84 IO at 3.3V; bitstream needs Xilinx ISE (m-sys D-152)
+2.8 TFT Touch Shield V1.0,Seeed Studio,320x240 parallel TFT (ST7781R) with 4-wire resistive touch (05A12),Arduino shield,1,,reference/datasheets/st7781r/,node hmi; MC-17 and MC-20

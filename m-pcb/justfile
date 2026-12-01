@@ -1,0 +1,55 @@
+# m-pcb: the board lives in board/, every output lands in fab/. KiCad and gerbv are open source
+# (home/m/bench.nix on the desk, or `nix develop` here). generated_by: claude-fable-5-1, 2026-10-22
+set shell := ["bash", "-euo", "pipefail", "-c"]
+board := "board/m-pcb.kicad_pcb"
+panel := "fab/panel/m-pcb-panel.kicad_pcb"
+
+default:
+    @just --list
+
+# Gerbers (RS-274X) and the Excellon drill files, for a fab house or for gerbv
+gerbers:
+    kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts --use-drill-file-origin -o fab/gerbers/ {{board}}
+    kicad-cli pcb export drill --format excellon --drill-origin plot --excellon-units mm -o fab/gerbers/ {{board}}
+
+# The two transparencies for a positive-resist board, 1:1, black copper on clear.
+# Top is mirrored so the printed side lies against the copper when the sheet is face down on the
+# board; bottom is as drawn (seen from above), so flipping the sheet onto the back does the same.
+# Print at 100 % scale, no fit-to-page; check 130 x 230 mm with a ruler before exposing.
+transparencies:
+    kicad-cli pcb export pdf --layers F.Cu,Edge.Cuts --mirror --black-and-white --exclude-refdes --exclude-value -o fab/transparencies/m-pcb-top-mirrored.pdf {{board}}
+    kicad-cli pcb export pdf --layers B.Cu,Edge.Cuts --black-and-white --exclude-refdes --exclude-value -o fab/transparencies/m-pcb-bottom.pdf {{board}}
+    kicad-cli pcb export svg --layers F.Cu,Edge.Cuts --mirror --black-and-white --exclude-drawing-sheet --page-size-mode 2 --mode-single -o fab/transparencies/m-pcb-top-mirrored.svg {{board}}
+    kicad-cli pcb export svg --layers B.Cu,Edge.Cuts --black-and-white --exclude-drawing-sheet --page-size-mode 2 --mode-single -o fab/transparencies/m-pcb-bottom.svg {{board}}
+
+# Lay five shields onto the 130 x 230 mm copper (tools/panel.py on KiCad's pcbnew; needs the devShell's PYTHONPATH)
+panel:
+    python3 tools/panel.py {{board}} {{panel}}
+
+# DRC on the panel
+panel-check: panel
+    kicad-cli pcb drc --severity-error --exit-code-violations -o fab/panel/drc.rpt {{panel}}
+
+# The two transparencies for the whole panel: copper, the panel edge, and the shield outlines as thin cut guides
+panel-transparencies: panel
+    kicad-cli pcb export pdf --layers F.Cu,Edge.Cuts,Dwgs.User --mirror --black-and-white --exclude-refdes --exclude-value -o fab/transparencies/m-pcb-panel-top-mirrored.pdf {{panel}}
+    kicad-cli pcb export pdf --layers B.Cu,Edge.Cuts,Dwgs.User --black-and-white --exclude-refdes --exclude-value -o fab/transparencies/m-pcb-panel-bottom.pdf {{panel}}
+    kicad-cli pcb export drill --format excellon --drill-origin plot --excellon-units mm -o fab/panel/ {{panel}}
+
+# Design rule check; fails on any violation
+drc:
+    kicad-cli pcb drc --severity-error --exit-code-violations -o fab/drc.rpt {{board}}
+
+# Electrical rule check on the schematic
+erc:
+    kicad-cli sch erc --severity-error --exit-code-violations -o fab/erc.rpt board/m-pcb.kicad_sch
+
+# Bill of materials from the schematic, into parts/
+bom:
+    kicad-cli sch export bom --fields "Reference,Value,Footprint,Datasheet,Manufacturer,MPN,Qty" --group-by Value,Footprint -o parts/bom.csv board/m-pcb.kicad_sch
+
+# Look at the gerbers
+view:
+    gerbv fab/gerbers/*.gbr fab/gerbers/*.drl
+
+check: drc erc

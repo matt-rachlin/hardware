@@ -1,0 +1,23 @@
+# m-con net-monitor configuration. key=value, one per line, read once at boot. Lines starting with # are ignored.
+# Addresses: a static address keeps the page's URL fixed. gw/mask/dns default to .1 of the ip, /24, the gateway.
+ip=192.168.1.250
+gw=192.168.1.1
+mask=255.255.255.0
+dns=192.168.1.1
+# NTP server. Default (unset) is the gateway; most routers answer. Any LAN host running chrony/ntpd works.
+ntp=192.168.1.1
+# UDP port hosts push heartbeats to (tools/mcon-heartbeat.sh), and the age in seconds after which a host is "down".
+hbport=9999
+stale=180
+# Buzzer and LED on alarm: 1 on, 0 off.
+alarm=1
+# Chip temperature calibration: the raw ADC reading at 0 C for this chip. Default 324. Raise it if the page reads
+# too warm, lower it if too cold (1.22 counts per degree); the ATmega328P sensor is +-10 C without this.
+tempcal=324
+# TCP probes: probe=<name> <ip> <port>. Up to 4. ip 0.0.0.0 means the default gateway.
+probe=gw 0.0.0.0 80
+probe=m-edge 192.168.1.10 11434
+probe=m-desk 192.168.1.11 22
+probe=m-flow 192.168.1.12 22
+# Wake-on-LAN token (only if the firmware was built with FEAT_WOL=1). Leave empty to refuse all requests.
+wol=

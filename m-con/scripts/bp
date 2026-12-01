@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""bp -- one front end for the Bus Pirate v4 as a bench programmer/analyzer.
+
+The Bus Pirate is a USB (CDC-ACM) multi-tool: a scriptable SPI/I2C/UART/1-Wire/raw-wire probe with
+software-selectable 0-5 V pull-ups, voltage and frequency measurement, and PWM. This wraps the pieces
+that drive it into subcommands, resolving the board by its stable serial path so the name never wanders:
+
+    bp device              print the resolved device path (/dev/serial/by-id/...)
+    bp grant               sudo setfacl this node to you (CDC nodes re-ACL on replug; D-209-style)
+    bp info                firmware / bootloader / PIC version (terminal 'i')
+    bp volts               voltage report incl. Vpullup (terminal 'v')
+    bp term                open the interactive terminal (picocom); Ctrl-A Ctrl-X to quit
+    bp spi-id              identify an attached SPI flash (flashrom probe)
+    bp spi-read  FILE      dump an SPI flash to FILE                 (flashrom -r)
+    bp spi-write FILE      write FILE to an SPI flash and verify     (flashrom -w)
+    bp avr   ARGS...       avrdude with -c buspirate -P <dev> (e.g. bp avr -p m328p -U flash:r:f.hex:i)
+    bp i2c-scan            probe the I2C bus 0x08..0x77 for devices that ACK
+    bp cpld  SVF           program a CoolRunner-II CPLD over JTAG (delegates to scripts/cpld-prog)
+    bp jtag  ARGS...       run openocd (JTAG is Bus Pirate v3-only firmware; SWD may work -- see runbook)
+
+Wiring/pin map and the full capability table are in docs/runbooks/buspirate.md. JP1 on the board is the
+optional external-power header (with diode D3); leave it unpopulated for USB-powered use.
+
+Stdlib only for the serial bits (the scripts/mojo-load / D-120 precedent); flashrom/avrdude/openocd/
+picocom come from the `.#buspirate` devShell. generated_by: claude-opus-4-8 (D-61)
+"""
+import os, sys, time, glob, shutil, termios, select, subprocess, argparse
+
+VID, PID = "04d8", "fb00"          # Dangerous Prototypes / Bus Pirate v4 USB id
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def ensure(tool):
+    """A subcommand that shells out to `tool` (flashrom/avrdude/openocd/picocom): if it is not on PATH
+    we are outside the .#buspirate devShell, so re-exec this exact command inside it (which carries the
+    tool). Only the tool commands pay the nix cost, and only when run outside the shell; the serial
+    commands (info/grant/i2c-scan/...) never do. The rc `bp` function can thus stay a direct one-liner."""
+    if shutil.which(tool):
+        return
+    if os.environ.get("BP_RESHELL"):
+        raise SystemExit(f"{tool} not found even in the .#buspirate devShell")
+    os.environ["BP_RESHELL"] = "1"
+    os.execvp("nix", ["nix", "develop", ROOT + "#buspirate", "-c",
+                      os.path.abspath(__file__)] + sys.argv[1:])
+
+
+# ----------------------------------------------------------------- device resolution
+def resolve_dev(required=True):
+    if os.environ.get("BP_DEV"):
+        return os.environ["BP_DEV"]
+    byid = sorted(glob.glob("/dev/serial/by-id/*Dangerous_Prototypes*"))
+    if byid:
+        return byid[0]
+    for tty in sorted(glob.glob("/dev/ttyACM*")):           # fallback: match VID:PID via udevadm
+        try:
+            out = subprocess.run(["udevadm", "info", "-q", "property", "-n", tty],
+                                 capture_output=True, text=True, timeout=5).stdout
+        except Exception:
+            continue
+        if f"ID_VENDOR_ID={VID}" in out and f"ID_MODEL_ID={PID}" in out:
+            return tty
+    if required:
+        raise SystemExit(f"Bus Pirate ({VID}:{PID}) not found. Plug it in, or set BP_DEV=/dev/...")
+    return None
+
+
+def real(dev):
+    return os.path.realpath(dev)
+
+
+# ----------------------------------------------------------------- serial (terminal + binary)
+def open_serial(dev):
+    try:
+        fd = os.open(dev, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+    except PermissionError:
+        raise SystemExit(f"no access to {real(dev)} -- run `bp grant` (or: sudo setfacl -m u:$USER:rw {real(dev)})")
+    a = termios.tcgetattr(fd)
+    a[0] = a[1] = a[3] = 0
+    a[2] = (a[2] & ~(termios.PARENB | termios.CSTOPB | termios.CSIZE)) | termios.CS8 | termios.CLOCAL | termios.CREAD
+    a[4] = a[5] = termios.B115200          # USB-CDC: rate is cosmetic
+    a[6][termios.VMIN] = 0
+    a[6][termios.VTIME] = 0
+    termios.tcsetattr(fd, termios.TCSANOW, a)
+    return fd
+
+
+def rd(fd, t):
+    end = time.time() + t
+    buf = b""
+    while time.time() < end:
+        r, _, _ = select.select([fd], [], [], max(0, end - time.time()))
+        if r:
+            c = os.read(fd, 4096)
+            if c:
+                buf += c
+    return buf
+
+
+def term_query(dev, cmd):
+    """Reset to the user terminal, send a terminal command, return what it prints."""
+    fd = open_serial(dev)
+    try:
+        os.write(fd, b"\x0f"); time.sleep(0.3); rd(fd, 0.4)     # 0x0F: leave any binary mode
+        os.write(fd, b"\r\n"); time.sleep(0.2); rd(fd, 0.4)
+        os.write(fd, cmd.encode() + b"\r\n"); time.sleep(0.5)
+        return rd(fd, 1.8).decode("ascii", "replace")
+    finally:
+        os.close(fd)
+
+
+def enter_bbio(fd):
+    os.write(fd, b"\n" * 10); time.sleep(0.05)
+    termios.tcflush(fd, termios.TCIFLUSH)
+    got = b""
+    for _ in range(30):
+        os.write(fd, b"\x00")
+        got += rd(fd, 0.05)
+        if b"BBIO1" in got:
+            return
+    raise SystemExit("could not enter Bus Pirate binary mode (BBIO1)")
+
+
+# ----------------------------------------------------------------- subcommands
+def cmd_device(a):
+    dev = resolve_dev()
+    print(dev, "->", real(dev))
+
+
+def cmd_grant(a):
+    node = real(resolve_dev())
+    user = os.environ.get("USER", "")
+    print(f"+ sudo setfacl -m u:{user}:rw {node}")
+    raise SystemExit(subprocess.call(["sudo", "setfacl", "-m", f"u:{user}:rw", node]))
+
+
+def cmd_info(a):
+    dev = resolve_dev()
+    out = term_query(dev, "i")
+    print(out.strip() or "(no response -- in a binary mode? try `bp term`, or power-cycle)")
+    print("\nlatest stable community firmware is v7.0; flashing it: docs/runbooks/mplabx-pickit.md")
+
+
+def cmd_volts(a):
+    print(term_query(resolve_dev(), "v").strip())
+
+
+def cmd_term(a):
+    ensure("picocom")
+    dev = real(resolve_dev())
+    os.execvp("picocom", ["picocom", "-b", "115200", dev])
+
+
+def _flashrom(dev, extra):
+    ensure("flashrom")
+    prog = f"buspirate_spi:dev={real(dev)}"
+    return subprocess.call(["flashrom", "-p", prog] + extra)
+
+
+def cmd_spi_id(a):
+    raise SystemExit(_flashrom(resolve_dev(), a.rest))
+
+
+def cmd_spi_read(a):
+    raise SystemExit(_flashrom(resolve_dev(), ["-r", a.file] + a.rest))
+
+
+def cmd_spi_write(a):
+    raise SystemExit(_flashrom(resolve_dev(), ["-w", a.file] + a.rest))
+
+
+def cmd_avr(a):
+    ensure("avrdude")
+    dev = real(resolve_dev())
+    raise SystemExit(subprocess.call(["avrdude", "-c", "buspirate", "-P", dev] + a.rest))
+
+
+def cmd_cpld(a):
+    raise SystemExit(subprocess.call([os.path.join(ROOT, "scripts", "cpld-prog"), a.svf,
+                                      "--dev", real(resolve_dev())] + a.rest))
+
+
+def cmd_jtag(a):
+    ensure("openocd")
+    raise SystemExit(subprocess.call(["openocd"] + a.rest))
+
+
+def cmd_i2c_scan(a):
+    """BBIO I2C mode: for each 7-bit address, START + write (addr<<1) and see if it ACKs."""
+    dev = resolve_dev()
+    fd = open_serial(dev)
+    try:
+        enter_bbio(fd)
+        os.write(fd, b"\x02")                      # enter I2C binary mode -> "I2C1"
+        time.sleep(0.05); rd(fd, 0.2)
+        os.write(fd, b"\x63")                      # 0b0110_0011: set speed ~400 kHz
+        time.sleep(0.02); rd(fd, 0.1)
+        found = []
+        for addr in range(0x08, 0x78):
+            os.write(fd, b"\x02"); rd(fd, 0.03)                       # START
+            os.write(fd, b"\x10"); rd(fd, 0.03)                       # bulk write, 1 byte
+            os.write(fd, bytes([(addr << 1) & 0xFE]))                 # write-address byte
+            ack = rd(fd, 0.05)                                        # last byte: 0x00 = ACK, 0x01 = NACK
+            os.write(fd, b"\x03"); rd(fd, 0.03)                       # STOP
+            if ack and ack[-1] == 0x00:
+                found.append(addr)
+        os.write(fd, b"\x00\x0f")                  # leave binary mode
+        if found:
+            print("I2C devices (7-bit):", " ".join(f"0x{x:02X}" for x in found))
+        else:
+            print("no I2C devices ACKed (check wiring, pull-ups: terminal 'P' + 'e')")
+    finally:
+        os.close(fd)
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="bp", description="Bus Pirate v4 bench front end")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("device").set_defaults(fn=cmd_device)
+    sub.add_parser("grant").set_defaults(fn=cmd_grant)
+    sub.add_parser("info").set_defaults(fn=cmd_info)
+    sub.add_parser("volts").set_defaults(fn=cmd_volts)
+    sub.add_parser("term").set_defaults(fn=cmd_term)
+    sub.add_parser("i2c-scan").set_defaults(fn=cmd_i2c_scan)
+    p = sub.add_parser("spi-id"); p.add_argument("rest", nargs="*"); p.set_defaults(fn=cmd_spi_id)
+    p = sub.add_parser("spi-read"); p.add_argument("file"); p.add_argument("rest", nargs="*"); p.set_defaults(fn=cmd_spi_read)
+    p = sub.add_parser("spi-write"); p.add_argument("file"); p.add_argument("rest", nargs="*"); p.set_defaults(fn=cmd_spi_write)
+    p = sub.add_parser("avr"); p.add_argument("rest", nargs=argparse.REMAINDER); p.set_defaults(fn=cmd_avr)
+    p = sub.add_parser("jtag"); p.add_argument("rest", nargs=argparse.REMAINDER); p.set_defaults(fn=cmd_jtag)
+    p = sub.add_parser("cpld"); p.add_argument("svf"); p.add_argument("rest", nargs=argparse.REMAINDER); p.set_defaults(fn=cmd_cpld)
+    a = ap.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

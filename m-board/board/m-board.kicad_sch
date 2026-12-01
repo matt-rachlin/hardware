@@ -1,0 +1,20 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "79aa9c4b-293f-4701-86ba-0ea7196ade7c")
+	(paper "A3")
+	(title_block
+		(title "m-board")
+		(date "2026-10-24")
+		(rev "0")
+		(comment 1 "generated_by: claude-fable-5-1")
+	)
+	(lib_symbols)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

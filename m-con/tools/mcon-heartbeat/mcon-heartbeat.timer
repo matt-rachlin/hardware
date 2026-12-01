@@ -1,0 +1,11 @@
+# generated_by: claude-fable-5-1 (D-61)
+[Unit]
+Description=m-con heartbeat every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

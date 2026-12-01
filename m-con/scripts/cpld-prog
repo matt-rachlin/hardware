@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""cpld-prog -- program a CoolRunner-II CPLD over JTAG by playing an SVF file through a Bus Pirate v4.
+
+Why this and not the obvious tools: the Bus Pirate v4 has no working JTAG firmware. The bonus XSVF
+player was dropped from v4 builds for space, and OpenOCD's Bus Pirate driver needs the v3-only "OCD1"
+firmware JTAG sub-mode, which v4 does not implement. What the v4 *does* have, on stock firmware, is the
+generic raw-bitbang mode ("BBIO1"): set and read the five probe pins over USB. So this host program is
+the JTAG engine -- it walks the TAP state machine and shifts IR/DR itself, one pin-set command at a
+time -- and the Bus Pirate is just the wiggling probe.
+
+That is only fast enough because `scripts/cpld-build` emits the SVF with iMPACT's svfUseTime, so the
+erase/program pulses are RUNTEST ... SEC waits (the host sleeps ~1 s total) instead of ~10^6 idle TCK
+clocks. Only the ~28 kbit of real IR/DR shifting is bit-banged, batched over USB, which is a few seconds.
+
+Probe wiring (Bus Pirate -> CPLD JTAG header JT; all 3.3 V, no level shifting):
+    MOSI -> TDI    CLK -> TCK    MISO <- TDO    CS -> TMS    GND -> GND
+    Vpu  -> 3V3 (tie to the Bus Pirate's own 3.3 V so pin highs reach 3.3 V) and power the board.
+See docs/runbooks/cpld-program.md for the full bring-up and the Arduino fallback.
+
+SVF is the text JTAG format; this plays the subset iMPACT emits for a single CoolRunner-II in the chain
+(TRST/ENDIR/ENDDR/STATE/FREQUENCY/HIR/TIR/HDR/TDR/SIR/SDR/RUNTEST). Header/trailer bits must be 0 (one
+device). TDO/MASK compares are checked, so a bad program or miswire is reported, not silently ignored.
+
+Stdlib only -- no pyserial (the scripts/mojo-load / D-120 precedent): termios for the CDC-ACM port.
+
+Usage:
+    scripts/cpld-prog [svf]                 program (default fpga/cpld/build/cpld_demo.svf)
+    scripts/cpld-prog [svf] --dev /dev/ttyACM0
+    scripts/cpld-prog [svf] --dry-run       parse + run the TAP state machine, touch no hardware
+    scripts/cpld-prog [svf] --no-power      do not switch on the Bus Pirate's on-board supply
+
+generated_by: claude-opus-4-8 (D-61)
+"""
+import sys, os, time, re, termios, select, argparse
+
+# ---- Bus Pirate raw-bitbang pin bits (BBIO1; values per pyBusPirateLite) ----
+P_CS = 0x01; P_MISO = 0x02; P_CLK = 0x04; P_MOSI = 0x08; P_AUX = 0x10; P_PULLUP = 0x20; P_POWER = 0x40
+CMD_PINS = 0x80          # 0b1xxxxxxx: set POWER/PULLUP/AUX/MOSI/CLK/MISO/CS, returns the read-back byte
+CMD_DIR  = 0x40          # 0b010xxxxx: 1 = input; we make MISO an input, the rest outputs
+# ---- JTAG on the probe: TDI=MOSI, TCK=CLK, TDO=MISO(in), TMS=CS ----
+TDI = P_MOSI; TCK = P_CLK; TDO = P_MISO; TMS = P_CS
+
+# ---- IEEE 1149.1 TAP: state -> (next on TMS=0, next on TMS=1) ----
+TAP = {
+    "RESET":    ("IDLE",     "RESET"),
+    "IDLE":     ("IDLE",     "DRSELECT"),
+    "DRSELECT": ("DRCAPTURE","IRSELECT"),
+    "DRCAPTURE":("DRSHIFT",  "DREXIT1"),
+    "DRSHIFT":  ("DRSHIFT",  "DREXIT1"),
+    "DREXIT1":  ("DRPAUSE",  "DRUPDATE"),
+    "DRPAUSE":  ("DRPAUSE",  "DREXIT2"),
+    "DREXIT2":  ("DRSHIFT",  "DRUPDATE"),
+    "DRUPDATE": ("IDLE",     "DRSELECT"),
+    "IRSELECT": ("IRCAPTURE","RESET"),
+    "IRCAPTURE":("IRSHIFT",  "IREXIT1"),
+    "IRSHIFT":  ("IRSHIFT",  "IREXIT1"),
+    "IREXIT1":  ("IRPAUSE",  "IRUPDATE"),
+    "IRPAUSE":  ("IRPAUSE",  "IREXIT2"),
+    "IREXIT2":  ("IRSHIFT",  "IRUPDATE"),
+    "IRUPDATE": ("IDLE",     "DRSELECT"),
+}
+STATES = set(TAP)
+
+
+def tms_path(src, dst):
+    """Shortest list of TMS bits that walks the TAP from src to dst (BFS over the state graph)."""
+    if src == dst:
+        return []
+    seen = {src: (None, None)}
+    q = [src]
+    while q:
+        s = q.pop(0)
+        for bit in (0, 1):
+            nxt = TAP[s][bit]
+            if nxt not in seen:
+                seen[nxt] = (s, bit)
+                if nxt == dst:
+                    bits = []
+                    cur = dst
+                    while seen[cur][0] is not None:
+                        prev, b = seen[cur]
+                        bits.append(b); cur = prev
+                    return bits[::-1]
+                q.append(nxt)
+    raise RuntimeError(f"no TAP path {src} -> {dst}")
+
+
+def hexval(tok):
+    """'(00f6..)' -> int, LSB of the JTAG shift is bit 0."""
+    return int(tok[1:-1], 16) if tok not in ("()", "") else 0
+
+
+# ---------------------------------------------------------------- SVF parsing
+def svf_statements(text):
+    """Yield token lists for each ';'-terminated SVF statement (comments stripped, paren vectors kept
+    whole even if they wrapped across lines)."""
+    no_comments = "\n".join(re.sub(r"//.*", "", ln) for ln in text.splitlines())
+    no_comments = re.sub(r"/\*.*?\*/", "", no_comments, flags=re.S)
+    # collapse whitespace inside (...) so a long vector is one token
+    joined = re.sub(r"\(([^)]*)\)", lambda m: "(" + re.sub(r"\s+", "", m.group(1)) + ")", no_comments)
+    for stmt in joined.split(";"):
+        toks = stmt.split()
+        if toks:
+            yield toks
+
+
+def scan_fields(toks, start):
+    """Parse KEY (vector) pairs (TDI/TDO/MASK/SMASK) from a SIR/SDR statement."""
+    d = {}
+    i = start
+    while i < len(toks):
+        if toks[i] in ("TDI", "TDO", "MASK", "SMASK") and i + 1 < len(toks):
+            d[toks[i]] = hexval(toks[i + 1]); i += 2
+        else:
+            i += 1
+    return d
+
+
+# ---------------------------------------------------------------- Bus Pirate link
+def open_port(dev):
+    fd = os.open(dev, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+    iflag, oflag, cflag, lflag, ispeed, ospeed, cc = termios.tcgetattr(fd)
+    iflag = oflag = lflag = 0
+    cflag = (cflag & ~(termios.PARENB | termios.CSTOPB | termios.CSIZE)) \
+        | termios.CS8 | termios.CLOCAL | termios.CREAD
+    ispeed = ospeed = termios.B115200          # USB-CDC: rate is cosmetic
+    cc = list(cc); cc[termios.VMIN] = 0; cc[termios.VTIME] = 0
+    termios.tcsetattr(fd, termios.TCSANOW, [iflag, oflag, cflag, lflag, ispeed, ospeed, cc])
+    return fd
+
+
+def _read_exact(fd, n, timeout):
+    buf = b""; end = time.time() + timeout
+    while len(buf) < n:
+        left = end - time.time()
+        if left <= 0:
+            break
+        r, _, _ = select.select([fd], [], [], left)
+        if r:
+            c = os.read(fd, n - len(buf))
+            if c:
+                buf += c
+    return buf
+
+
+def _write_all(fd, data):
+    mv = memoryview(data)
+    while mv:
+        _, w, _ = select.select([], [fd], [], 5.0)
+        if not w:
+            raise SystemExit("cpld-prog: timed out writing to the Bus Pirate")
+        mv = mv[os.write(fd, mv[:4096]):]
+
+
+class BusPirate:
+    """Raw-bitbang JTAG probe. self.base carries POWER/PULLUP on every pin-set command."""
+    CHUNK = 256          # write/read in bounded bursts so the BP's USB buffer never overflows
+
+    def __init__(self, fd, power=True, pullup=True):
+        self.fd = fd
+        self.base = CMD_PINS | (P_POWER if power else 0) | (P_PULLUP if pullup else 0)
+        self.state = "RESET"
+
+    def enter(self):
+        os.write(self.fd, b"\n" * 10); time.sleep(0.05)
+        termios.tcflush(self.fd, termios.TCIFLUSH)
+        got = b""
+        for _ in range(30):
+            os.write(self.fd, b"\x00")
+            got += _read_exact(self.fd, 5, 0.05)
+            if b"BBIO1" in got:
+                break
+        else:
+            raise SystemExit("cpld-prog: no BBIO1 -- is this a Bus Pirate on --dev? try unplug/replug")
+        os.write(self.fd, bytes([CMD_DIR | P_MISO]))   # MISO=input, MOSI/CLK/CS/AUX=output
+        _read_exact(self.fd, 1, 0.5)
+        self._set(0, 1, 0)                              # idle: TCK low, TMS high
+        self.reset_tap()
+
+    def leave(self):
+        try:
+            os.write(self.fd, b"\x0f")                  # 0x0F: reset the Bus Pirate back to terminal
+        except OSError:
+            pass
+
+    def _set(self, tck, tms, tdi):
+        b = self.base | (TDI if tdi else 0) | (TCK if tck else 0) | (TMS if tms else 0)
+        os.write(self.fd, bytes([b]))
+        return _read_exact(self.fd, 1, 0.5)
+
+    def _burst(self, cmds):
+        """Send many pin-set bytes, return the read-back byte for each (1:1)."""
+        out = bytearray(); i = 0
+        while i < len(cmds):
+            part = cmds[i:i + self.CHUNK]
+            _write_all(self.fd, part)
+            r = _read_exact(self.fd, len(part), 2.0)
+            if len(r) != len(part):
+                raise SystemExit("cpld-prog: Bus Pirate went out of sync (short read)")
+            out += r; i += len(part)
+        return out
+
+    def pulse_tms(self, bits, tdi=0):
+        """Clock a list of TMS bits (TDI held), one rising edge each; update tracked state."""
+        if not bits:
+            return
+        cmds = bytearray()
+        for t in bits:
+            b0 = self.base | (TDI if tdi else 0) | (TMS if t else 0)          # TCK=0
+            cmds += bytes([b0, b0 | TCK])                                     # then TCK=1
+            self.state = TAP[self.state][t]
+        self._burst(bytes(cmds))
+
+    def goto(self, dst):
+        self.pulse_tms(tms_path(self.state, dst))
+
+    def goto_via(self, names):
+        for nm in names:
+            bit = 0 if TAP[self.state][0] == nm else 1 if TAP[self.state][1] == nm else None
+            if bit is None:
+                raise SystemExit(f"cpld-prog: STATE path {self.state} -> {nm} is not one TAP hop")
+            self.pulse_tms([bit])
+
+    def reset_tap(self):
+        self.pulse_tms([1, 1, 1, 1, 1]); self.state = "RESET"
+
+    def shift(self, shift_state, end_state, length, tdi, tdo_expect, mask):
+        """Shift `length` bits LSB-first in shift_state; TMS=1 on the last bit to exit; return TDO int."""
+        self.goto(shift_state)
+        cmds = bytearray()
+        for i in range(length):
+            di = (tdi >> i) & 1
+            tms = 1 if i == length - 1 else 0
+            b0 = self.base | (TDI if di else 0) | (TMS if tms else 0)          # TCK=0, sample here
+            cmds += bytes([b0, b0 | TCK])                                      # then TCK=1
+        reply = self._burst(bytes(cmds))
+        self.state = TAP[self.state][1]        # last bit had TMS=1: SHIFT -> EXIT1
+        got = 0
+        for i in range(length):
+            if (reply[2 * i] & TDO):           # TDO read on the TCK=0 command (before the rising edge)
+                got |= (1 << i)
+        self.goto(end_state)
+        if tdo_expect is not None:
+            if (got & mask) != (tdo_expect & mask):
+                return got, False
+            return got, True
+        return got, None
+
+
+# ---------------------------------------------------------------- SVF player
+class Player:
+    def __init__(self, bp, dry=False):
+        self.bp = bp; self.dry = dry
+        self.endir = "IDLE"; self.enddr = "IDLE"
+        self.state = "RESET"           # tracked in dry-run (bp tracks its own otherwise)
+        self.shift_bits = 0; self.wait_s = 0.0; self.checks = 0
+        self.fails = []
+
+    def _goto(self, dst):
+        if self.dry:
+            tms_path(self.state, dst); self.state = dst
+        else:
+            self.bp.goto(dst); self.state = self.bp.state
+
+    def _goto_via(self, names):
+        if self.dry:
+            for nm in names:
+                if nm not in (TAP[self.state][0], TAP[self.state][1]):
+                    raise SystemExit(f"cpld-prog: STATE path {self.state} -> {nm} is not one TAP hop")
+                self.state = nm
+        else:
+            self.bp.goto_via(names); self.state = self.bp.state
+
+    def _hdr_trlr_zero(self, toks):
+        n = int(toks[1])
+        if n != 0:
+            raise SystemExit(f"cpld-prog: {toks[0]} {n} -- only single-device chains (0 header/trailer) "
+                             "are supported")
+
+    def _scan(self, toks):
+        kind = toks[0]                       # SIR or SDR
+        length = int(toks[1])
+        f = scan_fields(toks, 2)
+        tdi = f.get("TDI", 0)
+        tdo = f.get("TDO"); mask = f.get("MASK", (1 << length) - 1 if tdo is not None else 0)
+        shift_state = "IRSHIFT" if kind == "SIR" else "DRSHIFT"
+        end_state = self.endir if kind == "SIR" else self.enddr
+        self.shift_bits += length
+        if tdo is not None:
+            self.checks += 1
+        if self.dry:
+            tms_path(self.state, shift_state); self.state = TAP[shift_state][1]
+            tms_path(self.state, end_state); self.state = end_state
+            return
+        got, ok = self.bp.shift(shift_state, end_state, length, tdi, tdo, mask)
+        self.state = self.bp.state
+        if ok is False:
+            self.fails.append(f"{kind} {length}: TDO got 0x{got & mask:x} want 0x{(tdo & mask):x} "
+                              f"(mask 0x{mask:x})")
+
+    def _runtest(self, toks):
+        i = 1; run = "IDLE"
+        if toks[i] in STATES:
+            run = toks[i]; i += 1
+        count = float(toks[i]); unit = toks[i + 1]; i += 2
+        end = "IDLE"
+        if i + 1 < len(toks) and toks[i] == "ENDSTATE":
+            end = toks[i + 1]
+        self._goto(run)
+        if unit == "SEC":
+            self.wait_s += count
+            if not self.dry:
+                time.sleep(count)
+        else:                                 # TCK (only if built without svfUseTime): clock in place
+            n = int(count); self.shift_bits += n
+            if not self.dry:
+                self.bp.pulse_tms([0] * n)     # stay in run state, just clock
+        self._goto(end)
+
+    def run(self, text):
+        for toks in svf_statements(text):
+            cmd = toks[0]
+            if cmd in ("TRST", "FREQUENCY", "TYPICAL", "MAXIMUM", "SLAVE", "MASTER"):
+                continue
+            elif cmd == "ENDIR":
+                self.endir = toks[1]
+            elif cmd == "ENDDR":
+                self.enddr = toks[1]
+            elif cmd in ("HIR", "TIR", "HDR", "TDR"):
+                self._hdr_trlr_zero(toks)
+            elif cmd == "STATE":
+                names = toks[1:]
+                if len(names) == 1:
+                    self._goto(names[0])
+                else:
+                    self._goto_via(names)
+            elif cmd in ("SIR", "SDR"):
+                self._scan(toks)
+            elif cmd == "RUNTEST":
+                self._runtest(toks)
+            else:
+                raise SystemExit(f"cpld-prog: unhandled SVF command {cmd!r}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="program a CoolRunner-II CPLD via Bus Pirate v4 (SVF/JTAG)")
+    ap.add_argument("svf", nargs="?", help="SVF file (default fpga/cpld/build/cpld_demo.svf)")
+    ap.add_argument("--dev", default="/dev/ttyACM0", help="Bus Pirate serial device (default /dev/ttyACM0)")
+    ap.add_argument("--dry-run", action="store_true", help="parse + walk the TAP, touch no hardware")
+    ap.add_argument("--no-power", action="store_true", help="do not enable the Bus Pirate's supply")
+    ap.add_argument("--no-pullup", action="store_true", help="do not enable the Bus Pirate's pull-ups")
+    a = ap.parse_args()
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    svf = a.svf or os.path.join(root, "fpga", "cpld", "build", "cpld_demo.svf")
+    if not os.path.exists(svf):
+        raise SystemExit(f"no SVF at {svf} -- run `just cpld-build` first")
+    text = open(svf).read()
+
+    if a.dry_run:
+        pl = Player(None, dry=True)
+        pl.run(text)
+        print(f"cpld-prog --dry-run: OK  {os.path.relpath(svf, root)}")
+        print(f"  shift bits : {pl.shift_bits}  (~{pl.shift_bits // 8} bytes over the probe)")
+        print(f"  TDO checks : {pl.checks}   waits: {pl.wait_s:.3f} s   final TAP state: {pl.state}")
+        return
+
+    if not os.path.exists(a.dev):
+        raise SystemExit(f"{a.dev} not present -- is the Bus Pirate plugged in? (try --dev /dev/ttyACM1)")
+    fd = open_port(a.dev)
+    bp = BusPirate(fd, power=not a.no_power, pullup=not a.no_pullup)
+    try:
+        bp.enter()
+        pl = Player(bp)
+        t0 = time.time()
+        pl.run(text)
+        dt = time.time() - t0
+    finally:
+        bp.leave(); os.close(fd)
+    if pl.fails:
+        print(f"cpld-prog: FAILED -- {len(pl.fails)} TDO mismatch(es):", file=sys.stderr)
+        for m in pl.fails[:8]:
+            print(f"  {m}", file=sys.stderr)
+        raise SystemExit(1)
+    print(f"cpld-prog: programmed OK  ({pl.shift_bits} shift bits, {pl.checks} checks, {dt:.1f}s)")
+
+
+if __name__ == "__main__":
+    main()

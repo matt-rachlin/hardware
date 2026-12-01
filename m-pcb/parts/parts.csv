@@ -1,0 +1,9 @@
+Reference,Value,Footprint,Manufacturer,MPN,Qty,Source,Datasheet,Stock,Notes
+U1,Mojo_V3,m-pcb:Mojo-V3_upright,Embedded Micro (Alchitry),Mojo V3,1,on hand (the bench board; workbook 44 in m-sys),datasheets/embedded-micro-mojo-v3-schematic.pdf,1,"face down on 2x25+2x25+2x5 male headers; silk RAW = +5V, +V = +3V3"
+U?,Z84C0020PEG,m-pcb:DIP-40_W15.24mm,Zilog,Z84C0020PEG,1,on hand,datasheets/zilog-z80-ps0178.pdf,1,"CMOS Z80 CPU 20 MHz DIP-40; symbol and footprint from the KiCad libraries (CC-BY-SA 4.0 with the design exception)"
+U3,FM16W08-SG,m-pcb:SOIC-28W_7.5x17.9mm_P1.27mm,Infineon (Cypress),FM16W08-SG,1,on hand,datasheets/infineon-fm16w08.pdf,1,"64 Kb (8K x 8) wide-voltage F-RAM, SOIC-28 300 mil; symbol and footprint from the KiCad libraries"
+J1,DM3AT-SF-PEJM5,m-pcb:microSD_HC_Hirose_DM3AT-SF-PEJM5,Hirose,DM3AT-SF-PEJM5,1,on hand,datasheets/hirose-dm3at-sf-pejm5.pdf,1,"microSD push-push socket with detect switch; symbol and footprint from the KiCad libraries"
+U?,DS17887-5+,m-pcb:EDIP-24_W15.24mm_33.78x15.24mm,Analog Devices (Maxim),DS17887-5+,1,on hand,datasheets/adi-ds17285-ds17887.pdf,1,"5 V RTC + 8 KB NV SRAM module with crystal and lithium cell, 24-pin EDIP; hand or wave solder only"
+U2,Z84C0010VEG,m-pcb:PLCC-44_THT-Socket,Zilog,Z84C0010VEG,0,not on the shield since 2026-10-22 evening (library only),datasheets/zilog-z80-ps0178.pdf,0,"CMOS Z80 CPU 10 MHz PLCC-44 in a through-hole PLCC-44 socket on the shield; pin assignment from PS0178 figure 2b"
+U4,DS3231SN,m-pcb:SOIC-16W_7.5x10.3mm_P1.27mm,Analog Devices (Maxim),DS3231SN#,0,not on the shield since 2026-10-22 evening (library only),datasheets/adi-ds3231.pdf,0,"I2C RTC with TCXO, SOIC-16 wide; symbol from KiCad DS3231M (same pinout); on the shield"
+U2,RN2483A-I/RM,m-pcb:RN2483,Microchip,RN2483A-I/RM,1,to buy,datasheets/microchip-rn2483.pdf,0,"LoRa module 433/868 MHz, UART command interface, 47 castellated pads; on the shield, RF pads toward the left edge"

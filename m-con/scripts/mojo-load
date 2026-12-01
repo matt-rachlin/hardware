@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""mojo -- load a bitstream onto an Embedded Micro Mojo V3 over its serial link.
+
+The Mojo's ATmega32U4 owns the USB port and configures the Spartan-6 FPGA; this speaks its
+loader protocol over /dev/mojo (a CDC-ACM port; see m-sys D-152/D-199 for the udev name).
+Stdlib only -- no pyserial -- so it runs in the project's own shell with nothing extra
+(the D-120 precedent). DTR is toggled through TIOCMBIS/TIOCMBIC ioctls.
+
+Protocol (embmicro mojo-arduino, mojo_loader.ino):
+    reset into loader   5+ DTR falling edges within 250 ms
+    host -> 'R'|'F'|'V'|'E'   RAM / flash / flash+verify / erase-flash
+    AVR  -> 'R'               ready
+    host -> uint32 LE length
+    AVR  -> 'O'               size accepted
+    host -> raw .bin bytes
+    AVR  -> 'D'               done
+    flash: host -> 'L' (load FPGA from flash), AVR -> 'D'
+    verify: host -> 'S', AVR echoes the flash back for compare, then 'L'
+
+Distinct from m-sys's scripts/mojo (D-152), which talks to a *running* design over serial and
+avoids the bootloader; this one enters the bootloader to program the board.
+
+Usage:
+    scripts/mojo-load load  [bitfile]    configure the FPGA from RAM (cleared on power-off)
+    scripts/mojo-load flash [bitfile]    write SPI flash + load (persists across power cycles)
+    scripts/mojo-load verify [bitfile]   flash, read back and compare, then load
+    scripts/mojo-load erase              erase the configuration flash
+Default bitfile: fpga/build/mojo_top.bin (relative to the repo root).
+
+generated_by: claude-opus-4-8
+"""
+import sys, os, time, struct, termios, fcntl, select, argparse
+
+DEFAULT_DEV = "/dev/mojo"
+TIOCM_DTR = getattr(termios, "TIOCM_DTR", 0x002)
+
+
+def open_port(dev):
+    fd = os.open(dev, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+    iflag, oflag, cflag, lflag, ispeed, ospeed, cc = termios.tcgetattr(fd)
+    iflag = oflag = lflag = 0
+    cflag = (cflag & ~(termios.PARENB | termios.CSTOPB | termios.CSIZE)) \
+        | termios.CS8 | termios.CLOCAL | termios.CREAD
+    ispeed = ospeed = termios.B115200          # nominal; framing is USB-CDC, rate is cosmetic
+    cc = list(cc)
+    cc[termios.VMIN] = 0
+    cc[termios.VTIME] = 0
+    termios.tcsetattr(fd, termios.TCSANOW, [iflag, oflag, cflag, lflag, ispeed, ospeed, cc])
+    return fd
+
+
+def _dtr(fd, on):
+    fcntl.ioctl(fd, termios.TIOCMBIS if on else termios.TIOCMBIC, struct.pack("I", TIOCM_DTR))
+
+
+def reset_to_loader(fd):
+    for _ in range(6):                          # >=5 falling edges inside the 250 ms window
+        _dtr(fd, True); time.sleep(0.012)
+        _dtr(fd, False); time.sleep(0.012)
+    time.sleep(0.10)                            # let the loader come up
+    termios.tcflush(fd, termios.TCIFLUSH)        # drop anything the FPGA/ADC bridge left behind
+
+
+def _read(fd, n, timeout):
+    buf = b""
+    end = time.time() + timeout
+    while len(buf) < n:
+        left = end - time.time()
+        if left <= 0:
+            break
+        r, _, _ = select.select([fd], [], [], left)
+        if r:
+            c = os.read(fd, n - len(buf))
+            if c:
+                buf += c
+    return buf
+
+
+def _write(fd, data):
+    mv = memoryview(data)
+    while mv:
+        _, w, _ = select.select([], [fd], [], 5.0)
+        if not w:
+            raise SystemExit("timed out writing to the Mojo")
+        mv = mv[os.write(fd, mv[:8192]):]
+
+
+def _expect(fd, want, what, timeout=5.0):
+    got = _read(fd, 1, timeout)
+    if got != want:
+        raise SystemExit(f"Mojo: expected {want!r} ({what}), got {got!r}")
+
+
+def run(dev, mode, binpath):
+    cmd = {"load": b"R", "flash": b"F", "verify": b"V", "erase": b"E"}[mode]
+    data = b""
+    if mode != "erase":
+        with open(binpath, "rb") as f:
+            data = f.read()
+    fd = open_port(dev)
+    try:
+        reset_to_loader(fd)
+        os.write(fd, cmd)
+        _expect(fd, b"R", "ready")
+        if mode == "erase":
+            _expect(fd, b"D", "erase done", timeout=15.0)
+            print("Mojo: flash erased")
+            return
+        os.write(fd, struct.pack("<I", len(data)))
+        _expect(fd, b"O", "size accepted")
+        t0 = time.time()
+        _write(fd, data)
+        _expect(fd, b"D", "data done", timeout=20.0)
+        dt = time.time() - t0
+        if mode == "verify":
+            os.write(fd, b"S")
+            back = _read(fd, len(data), timeout=30.0)
+            if back != data:
+                raise SystemExit(f"verify FAILED: read back {len(back)} of {len(data)} bytes, mismatch")
+            print(f"Mojo: flash verified ({len(data)} bytes match)")
+        if mode in ("flash", "verify"):
+            os.write(fd, b"L")
+            _expect(fd, b"D", "load-from-flash done", timeout=15.0)
+        where = "RAM (until power-off)" if mode == "load" else "flash (persists)"
+        print(f"Mojo: loaded {len(data)} bytes to {where} in {dt:.1f}s")
+    finally:
+        os.close(fd)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="load a bitstream onto the Mojo V3")
+    ap.add_argument("mode", choices=["load", "flash", "verify", "erase"])
+    ap.add_argument("bitfile", nargs="?", help="path to the .bin (default: fpga/build/mojo_top.bin)")
+    ap.add_argument("--dev", default=DEFAULT_DEV, help=f"serial device (default {DEFAULT_DEV})")
+    a = ap.parse_args()
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    binpath = a.bitfile or os.path.join(root, "fpga", "build", "mojo_top.bin")
+    if a.mode != "erase" and not os.path.exists(binpath):
+        raise SystemExit(f"no bitstream at {binpath} -- run `just fpga-bitstream` first")
+    if not os.path.exists(a.dev):
+        raise SystemExit(f"{a.dev} not present -- is the Mojo plugged in? (see m-sys D-152)")
+    run(a.dev, a.mode, binpath)
+
+
+if __name__ == "__main__":
+    main()

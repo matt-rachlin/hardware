@@ -1,0 +1,64 @@
+# mojo.ucf -- pin constraints for the m-con Mojo nexus node (mojo_top).
+#
+# Mojo V3: Spartan-6 XC6SLX9 (TQG144), all I/O 3.3V. `clk` (50 MHz) and `rst_n` are the Mojo's fixed
+# pins, from the Embedded Micro base .ucf. The OLED signals are general header I/O; they are all on
+# 3.3V banks and wire straight to the SSD1305 (no shifting -- the panel is 3.3V too). Every net is
+# LVCMOS33. Confirm the physical header positions against the Mojo V3 pinout diagram; the pin numbers
+# below are FPGA pins verified to be broken out to the headers.
+#
+# generated_by: claude-fable-5-1 (D-61)
+
+NET "clk"   LOC = P56 | IOSTANDARD = LVCMOS33;
+NET "clk"   TNM_NET = clk;
+TIMESPEC TS_clk = PERIOD "clk" 50 MHz HIGH 50%;
+NET "rst_n" LOC = P38 | IOSTANDARD = LVCMOS33;
+
+# --- SSD1305 8-bit 8080 data bus, DB0..DB7 (NHD pins 7..14) ---
+NET "oled_db<0>" LOC = P21 | IOSTANDARD = LVCMOS33;
+NET "oled_db<1>" LOC = P23 | IOSTANDARD = LVCMOS33;
+NET "oled_db<2>" LOC = P26 | IOSTANDARD = LVCMOS33;
+NET "oled_db<3>" LOC = P29 | IOSTANDARD = LVCMOS33;
+NET "oled_db<4>" LOC = P32 | IOSTANDARD = LVCMOS33;
+NET "oled_db<5>" LOC = P34 | IOSTANDARD = LVCMOS33;
+NET "oled_db<6>" LOC = P40 | IOSTANDARD = LVCMOS33;
+NET "oled_db<7>" LOC = P50 | IOSTANDARD = LVCMOS33;
+
+# --- SSD1305 control ---
+NET "oled_dc"    LOC = P80 | IOSTANDARD = LVCMOS33;   # D/C   (NHD pin 4)
+NET "oled_wr_n"  LOC = P82 | IOSTANDARD = LVCMOS33;   # /WR   (NHD pin 5)
+NET "oled_cs_n"  LOC = P83 | IOSTANDARD = LVCMOS33;   # /CS   (NHD pin 17)
+NET "oled_res_n" LOC = P84 | IOSTANDARD = LVCMOS33;   # /RES  (NHD pin 16)
+NET "frame_tick" LOC = P95 | IOSTANDARD = LVCMOS33;   # one pulse per refreshed frame (scope/heartbeat)
+
+# --- HCMS-2911 4-char 5x7 LED display ---
+# Logic supply 3.3V (driven direct from the FPGA, no shifting); VB = 5V on the LED anode supply only.
+# Pins chosen from free header I/O -- adjust to your board layout; par/bitgen confirms they route.
+NET "hcms_din"   LOC = P41 | IOSTANDARD = LVCMOS33;   # serial data in
+NET "hcms_clk"   LOC = P43 | IOSTANDARD = LVCMOS33;   # serial clock (<=5 MHz; driven ~1 MHz)
+NET "hcms_rs"    LOC = P44 | IOSTANDARD = LVCMOS33;   # register select (1=control, 0=dot)
+NET "hcms_ce_n"  LOC = P45 | IOSTANDARD = LVCMOS33;   # chip enable, active low (latches on rising)
+NET "hcms_rst_n" LOC = P46 | IOSTANDARD = LVCMOS33;   # reset, active low
+NET "hcms_blank" LOC = P48 | IOSTANDARD = LVCMOS33;   # blank (held low by the RTL)
+
+# --- Nano <-> FPGA SPI link (Nano is master) + attention IRQ ---
+# The Nano is 5 V: sck/cs_n/mosi come in through 1k/2k dividers (5V->3.3V); miso/irq go out direct
+# (3.3 V reads HIGH on the Nano's 5 V inputs). Pins from free header I/O -- adjust to your layout.
+NET "spi_sck"   LOC = P66 | IOSTANDARD = LVCMOS33;   # from Nano D13 (divider)
+NET "spi_mosi"  LOC = P67 | IOSTANDARD = LVCMOS33;   # from Nano D11 (divider)
+NET "spi_cs_n"  LOC = P70 | IOSTANDARD = LVCMOS33;   # from Nano D10 (divider)
+NET "spi_miso"  LOC = P74 | IOSTANDARD = LVCMOS33;   # to Nano D12 (direct)
+NET "spi_irq"   LOC = P75 | IOSTANDARD = LVCMOS33;   # to Nano D2 (direct); attention line
+
+# --- DS3231 RTC on I2C (open-drain, 3.3 V; the module carries its own 4.7k pull-ups) ---
+# P42 is not bonded on the TQG144 package; P47 is a free header pin (bracketed by the HCMS pins).
+NET "scl" LOC = P39 | IOSTANDARD = LVCMOS33 | PULLUP;   # SCL
+NET "sda" LOC = P47 | IOSTANDARD = LVCMOS33 | PULLUP;   # SDA
+
+# --- reserved for the nexus <-> net-node UART (level-shifted 5V<->3.3V), wired when the router lands ---
+# NET "net_rx" LOC = P85 | IOSTANDARD = LVCMOS33;     # from net's Uno TX (through a divider/shifter)
+# NET "net_tx" LOC = P88 | IOSTANDARD = LVCMOS33;     # to net's Uno RX (direct is fine: 3.3V reads HIGH)
+#
+# Off-FPGA (tie on the board, not pins here):
+#   SSD1305 BS2=BS1=1 -> 3.3V (selects 8-bit 8080);  /RD -> 3.3V (write-only);  VDD=3.3V, VSS=GND, 0.1uF.
+# Host link: the Mojo's built-in AVR serial bridge (avr_tx P55 / avr_rx P59) reaches /dev/mojo over
+# USB, so the FPGA<->host path needs no header pins -- it is the natural console for the nexus.

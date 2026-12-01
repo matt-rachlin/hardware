@@ -1,0 +1,198 @@
+# m-con task runner. `just` lists the recipes. Run inside the devShell (direnv, or `nix develop`).
+# generated_by: claude-fable-5-1 (D-61)
+#
+# Nodes: core (ATmega2561, programmed over ISP by the Nano), nano (Arduino Nano running apps/nano/isp, loaded
+# through its bootloader) and net (Arduino Uno with the Ethernet shield, later).
+# Programmer settings are environment variables read by tools/pgm.sh; .envrc holds this machine's values:
+#   CORE_PROGRAMMER  arduino_as_isp (the Nano) | avrisp | avrispv2 (the old AVRISP, depending on its firmware)
+#   CORE_PORT        the programmer's serial device      CORE_BAUD, CORE_BITCLOCK  only for the AVRISP
+#   NANO_PORT        the Nano's serial device            NANO_BAUD  57600 (older loader) or 115200
+#   NET_PORT         the Uno's serial device             NET_BAUD   115200
+#   CONSOLE          serial device of the target's console, CONSOLE_BAUD 9600
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+default:
+    @just --list
+
+# Build an app for a node: just build core blink
+build node="core" app="blink":
+    make -C firmware NODE={{node}} APP={{app}}
+
+# Build every app of every node
+build-all:
+    for d in firmware/apps/*/*/; do make -C firmware NODE="$(basename "$(dirname "$d")")" APP="$(basename "$d")"; done
+
+# Disassembly listing: firmware/build/<node>/<app>/<app>.lst
+lst node="core" app="blink":
+    make -C firmware NODE={{node}} APP={{app}} lst
+
+clean:
+    make -C firmware clean
+
+# Talk to a node's chip without writing anything: signature and fuses
+probe node="core":
+    tools/pgm.sh {{node}} -v
+
+# Read a node's fuse and lock bytes (docs/runbooks/fuses.md before changing any)
+fuses node="core":
+    tools/pgm.sh {{node}} -U lfuse:r:-:h -U hfuse:r:-:h -U efuse:r:-:h -U lock:r:-:h
+
+# Build and flash: just flash core blink
+flash node="core" app="blink": (build node app)
+    tools/pgm.sh {{node}} -U flash:w:firmware/build/{{node}}/{{app}}/{{app}}.hex:i
+
+# Verify a node's flash against a built app
+verify node="core" app="blink":
+    tools/pgm.sh {{node}} -U flash:v:firmware/build/{{node}}/{{app}}/{{app}}.hex:i
+
+# Work out which protocol the old AVRISP speaks: tries avrisp, then avrispv2
+identify-programmer:
+    tools/probe.sh "${CORE_PORT:-/dev/ttyUSB0}" "${CORE_BAUD:-115200}"
+
+# Serial console. Ctrl-A then Ctrl-X quits.
+term:
+    picocom -b "${CONSOLE_BAUD:-9600}" "${CONSOLE:-/dev/ttyUSB1}"
+
+# Host-side tests (firmware/tests)
+test:
+    make -C firmware/tests
+
+# What should pass before a commit
+check: build-all test
+    shellcheck tools/*.sh
+
+# --- Arduino sketches (firmware/arduino/<name>/), built with arduino-cli. `net` is Arduino C++ (MC-13);
+# these live outside the make/apps tree so `just build-all` ignores them. Run inside the devShell.
+
+# Compile an Arduino sketch: just ino-build rtc-check
+ino-build sketch:
+    arduino-cli compile --fqbn arduino:avr:uno firmware/arduino/{{sketch}}
+
+# Compile and flash an Arduino sketch to an Uno over its bootloader. avrdude does the upload (reliable
+# where arduino-cli's uploader has stalled). Port defaults to the net Uno; pass another for a different
+# board: just ino-flash rtc-check /dev/ttyACM1
+ino-flash sketch port="/dev/ttyACM0":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
+    arduino-cli compile --fqbn arduino:avr:uno --output-dir "$out" firmware/arduino/{{sketch}}
+    hex="$(ls "$out"/*.ino.hex | head -1)"
+    avrdude -p m328p -c arduino -P "{{port}}" -b 115200 -D -U flash:w:"$hex":i
+
+# --- net node (firmware/arduino/net-monitor, MC-44): the LAN observability node. Flash and SRAM are the
+# constraints; net-build prints both. SERIAL_*_BUFFER_SIZE=16 frees 96 B of SRAM (the console is write-mostly).
+# Feature flags (config.h) can be overridden: just net-build "-DFEAT_INVENTORY=0 -DFEAT_DHCP=1"
+
+# Compile net-monitor and print its flash and SRAM use: just net-build ["-DFEAT_X=0 ..."]
+net-build flags="":
+    arduino-cli compile --fqbn arduino:avr:uno --build-property "compiler.cpp.extra_flags=-DSERIAL_RX_BUFFER_SIZE=16 -DSERIAL_TX_BUFFER_SIZE=16 {{flags}}" firmware/arduino/net-monitor
+
+# Compile and flash net-monitor to the net Uno (NET_PORT from .envrc, or pass a port)
+net-flash port="${NET_PORT:-/dev/ttyACM0}" flags="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
+    arduino-cli compile --fqbn arduino:avr:uno --build-property "compiler.cpp.extra_flags=-DSERIAL_RX_BUFFER_SIZE=16 -DSERIAL_TX_BUFFER_SIZE=16 {{flags}}" --output-dir "$out" firmware/arduino/net-monitor
+    avrdude -p m328p -c arduino -P "{{port}}" -b 115200 -D -U flash:w:"$out"/net-monitor.ino.hex:i
+
+# Watch the net node's console (115200). Ctrl-A then Ctrl-X quits.
+net-console port="${NET_PORT:-/dev/ttyACM0}":
+    picocom -b 115200 "{{port}}"
+
+# Copy the page, script, style and sample config to a mounted SD card: just net-sd /run/media/ops/NET
+net-sd mount:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ -d "{{mount}}" ] || { echo "not a directory: {{mount}}"; exit 1; }
+    for f in INDEX.HTM APP.JS STYLE.CSS; do cp -v "tools/net-sd/$f" "{{mount}}/"; done
+    [ -e "{{mount}}/CONFIG.TXT" ] || cp -v tools/net-sd/CONFIG.TXT "{{mount}}/"
+    sync
+
+# Send one heartbeat line to the net node from this machine: just net-heartbeat [ip] [port]
+net-heartbeat ip="192.168.1.250" port="9999":
+    tools/mcon-heartbeat.sh {{ip}} {{port}}
+
+# Fetch the node's status, metrics and events: just net-status [ip]
+net-status ip="192.168.1.250":
+    curl -fsS "http://{{ip}}/status.json" | python3 -m json.tool; curl -fsS "http://{{ip}}/metrics"
+
+# --- FPGA RTL (fpga/rtl, fpga/sim) for the Mojo nexus node. Run inside `nix develop .#fpga`.
+# No bitstream here: Spartan-6 place-and-route needs Xilinx ISE (m-sys D-152); this simulates and lints.
+
+# Simulate a module's testbench (fpga/sim/<mod>_tb.v against all fpga/rtl/*.v): just fpga-sim ssd1305
+fpga-sim mod="ssd1305":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p fpga/build
+    iverilog -g2012 -o fpga/build/{{mod}}_tb.vvp fpga/rtl/*.v fpga/sim/{{mod}}_tb.v
+    vvp fpga/build/{{mod}}_tb.vvp
+
+# Lint the RTL for synthesisability (verilator + yosys elaborate): just fpga-lint ssd1305
+fpga-lint top="ssd1305":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    verilator --lint-only -Wall --top-module {{top}} fpga/rtl/*.v
+    files=(fpga/rtl/*.v)
+    yosys -q -p "read_verilog ${files[*]}; hierarchy -top {{top}}; proc; opt; check"
+
+# Build the Mojo bitstream from the RTL with Xilinx ISE (via .#ise-fhs; ISE at ~/opt/Xilinx,
+# docs/runbooks/ise-install.md): just fpga-bitstream  -> fpga/build/mojo_top.bit (+ .bin)
+fpga-bitstream top="mojo_top" part="xc6slx9-2tqg144":
+    scripts/fpga-build {{top}} {{part}}
+
+# Load a bitstream onto the Mojo over /dev/mojo into FPGA RAM (cleared on power-off): just mojo-load
+mojo-load bitfile="fpga/build/mojo_top.bin":
+    scripts/mojo-load load {{bitfile}}
+
+# Write a bitstream to the Mojo's flash so it auto-loads on every power-up: just mojo-flash
+mojo-flash bitfile="fpga/build/mojo_top.bin":
+    scripts/mojo-load flash {{bitfile}}
+
+# --- CoolRunner-II CPLD (fpga/cpld/rtl, fpga/cpld/constraints) for the Dangerous Prototypes XC2C64A
+# breakout. Same Xilinx ISE toolchain as the FPGA, different back end: the CPLD is fit (cpldfit) and
+# emitted as a JEDEC fuse map plus SVF/XSVF JTAG vector files -- no place-and-route, no bitstream.
+
+# Lint a CPLD module (verilator + yosys elaborate): just cpld-lint cpld_demo
+cpld-lint top="cpld_demo":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    verilator --lint-only -Wall --top-module {{top}} fpga/cpld/rtl/*.v
+    files=(fpga/cpld/rtl/*.v)
+    yosys -q -p "read_verilog ${files[*]}; hierarchy -top {{top}}; proc; opt; check"
+
+# Fit a CPLD design and emit fpga/cpld/build/<top>.{jed,svf,xsvf} with ISE (via .#ise-fhs,
+# docs/runbooks/ise-install.md): just cpld-build cpld_demo
+cpld-build top="cpld_demo" part="xc2c64a-7-vq44":
+    scripts/cpld-build {{top}} {{part}}
+
+# Program the CPLD over JTAG with a Bus Pirate v4 (plays the .svf; wiring in docs/runbooks/cpld-program.md):
+# just cpld-flash cpld_demo /dev/ttyACM0   (--dry-run first to check the vectors without hardware)
+cpld-flash top="cpld_demo" port="/dev/ttyACM0":
+    scripts/cpld-prog fpga/cpld/build/{{top}}.svf --dev {{port}}
+
+# --- Board & diagram authoring as code (MC-39). Wiring/schematic *diagrams* are schemdraw Python in the
+# default shell; *boards* are atopile (.ato -> KiCad netlist/PCB) in the `.#kicad` shell. Sources in
+# docs/diagrams/ and hardware/boards/; see docs/design/board-authoring.md.
+
+# Render one wiring/schematic diagram from its schemdraw source (writes docs/diagrams/<name>.svg;
+# default devShell carries schemdraw): just hw-diagram cpld-jtag-wiring
+hw-diagram name:
+    python3 docs/diagrams/{{name}}.py
+
+# Render every docs/diagrams/*.py to its .svg
+hw-diagrams:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for f in docs/diagrams/*.py; do echo "render $f"; python3 "$f"; done
+
+# Build a board authored in atopile -> KiCad netlist/PCB in hardware/boards/<board> (run inside
+# `nix develop .#kicad`). Auto part-picking calls atopile's components API; offline, pin explicit
+# footprints (board-authoring.md). just ato-build jtag-level-shifter
+ato-build board:
+    cd hardware/boards/{{board}} && ato build
+
+# Syntax + consistency check of a board's ato source, offline (no layout/API). Validates the entry
+# main.ato by convention: just ato-validate jtag-level-shifter
+ato-validate board entry="main.ato":
+    cd hardware/boards/{{board}} && ato validate {{entry}}

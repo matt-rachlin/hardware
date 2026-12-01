@@ -1,0 +1,11 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>m-con net</title><link rel=stylesheet href=STYLE.CSS></head><body>
+<h1>m-con node <code>net</code> <small id=alarm></small></h1>
+<div class=row id=cards></div>
+<h2>Heartbeats</h2><table id=hb><thead><tr><th>Host<th>Age<th>State<th>Last line</thead><tbody></tbody></table>
+<h2>Probes</h2><table id=pr><thead><tr><th>Target<th>Address<th>State<th>RTT<th>Fails</thead><tbody></tbody></table>
+<h2>Hosts seen on the wire</h2><table id=inv><thead><tr><th>MAC<th>IP<th>Name<th>Seen by<th>First<th>Last</thead><tbody></tbody></table>
+<h2>Today <span id=today></span></h2><canvas id=chart width=1000 height=160></canvas>
+<h2>Events</h2><pre id=ev style="max-height:14rem;overflow:auto;font-size:.8rem"></pre>
+<p id=foot>Data: <a href=/status.json>/status.json</a> · <a href=/metrics>/metrics</a> · <a href=/events>/events</a> · <a href=CONFIG.TXT>CONFIG.TXT</a>. Page generated_by: claude-fable-5-1.</p>
+<script src=APP.JS></script></body></html>
